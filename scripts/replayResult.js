@@ -68,3 +68,15 @@ export function firstDifference(expected, actual) {
   }
   return null;
 }
+
+/**
+ * What to do about a stored result that changed: bump RULES_VERSION if the stored file was made with
+ * the current one, or else just rewrite the stored results.
+ * @param {number | undefined} stored the rulesVersion the file was made with
+ * @param {number} current RULES_VERSION
+ */
+export function rulesHint(stored, current) {
+  return stored === current
+    ? 'Results changed without a rules version bump: raise RULES_VERSION in src/config/rules.js, then run: npm run replays'
+    : `RULES_VERSION is ${current} but this was made with ${String(stored)}: run: npm run replays`;
+}

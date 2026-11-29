@@ -43,7 +43,9 @@ import { seen } from './view.js';
  * @property {import('./persona.js').Reading | null} reading the last complete reading of the boards
  * @property {import('./persona.js').Reading | null} checked the reading the plan was last checked against
  * @property {number} dry pairs in a row with no blob on a matching stain
- * @property {number} dropDelay ticks in place before dropping, with the persona's patience
+ * @property {number} actEvery ticks between actions, quickened by the lap
+ * @property {number} dropDelay ticks in place before dropping, with the persona's patience, quickened
+ *   by the lap
  * @property {number} tie the draw among near-equal best moves for this pair
  * @property {number} margin this pair's near-tie margin: the profile's while the board is open, else 0
  */
@@ -129,10 +131,12 @@ function hashId(id) {
  * A rival's own state for one match. Keep one per board, next to the match.
  * @param {string} id e.g. 'rival3'
  * @param {number} seed the bot seed: the match seed in the game
- * @param {{plain?: boolean}} [options] plain: variety off, playing exactly as in SA-10
+ * @param {{plain?: boolean, lap?: number}} [options] plain: variety off, playing exactly as in SA-10;
+ *   lap: the Ladder lap, from 1, which quickens its pace
  * @returns {Rival}
  */
-export function createRival(id, seed, { plain = false } = {}) {
+export function createRival(id, seed, { plain = false, lap = 1 } = {}) {
+  if (!Number.isSafeInteger(lap) || lap < 1) throw new Error(`Lap must be a whole number from 1, got ${String(lap)}`);
   const profile = RIVALS.find((rival) => rival.id === id);
   if (!profile) throw new Error(`Unknown rival: ${id}`);
   let rng = seedRng((seed ^ hashId(id)) >>> 0);
@@ -151,7 +155,8 @@ export function createRival(id, seed, { plain = false } = {}) {
     reading: null,
     checked: null,
     dry: 0,
-    dropDelay: Math.max(0, profile.pace.dropDelay + (persona?.patience ?? 0)),
+    actEvery: lapPace(profile.pace.actEvery, lap, RULES.ladder.minActEvery),
+    dropDelay: lapPace(Math.max(0, profile.pace.dropDelay + (persona?.patience ?? 0)), lap, RULES.ladder.minDropDelay),
     tie: 0,
     margin: 0,
     job: null,
@@ -164,6 +169,18 @@ export function createRival(id, seed, { plain = false } = {}) {
     units: 0,
     maxUnits: 0,
   };
+}
+
+/**
+ * A pace value in a lap: shortened by lapPacePercent per lap after the first, never below the floor,
+ * and never raised to it either.
+ * @param {number} ticks the lap 1 value
+ * @param {number} lap from 1
+ * @param {number} floor
+ */
+export function lapPace(ticks, lap, floor) {
+  const percent = Math.max(0, 100 - RULES.ladder.lapPacePercent * (lap - 1));
+  return Math.min(ticks, Math.max(floor, Math.floor((ticks * percent) / 100)));
 }
 
 /** Draws which of the best moves to play, by the profile's pick weights. */
@@ -342,7 +359,7 @@ function steerInput(bot, board, target) {
 
 /** Holds an input back to the rival's pace: actions once per actEvery ticks, drops after dropDelay. */
 function paced(bot, input) {
-  const { actEvery } = bot.profile.pace;
+  const { actEvery } = bot;
   if (input === 0) return 0;
   if (input === INPUT.SOFT_DROP) {
     if (bot.waited < bot.dropDelay) {

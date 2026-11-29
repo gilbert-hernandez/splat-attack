@@ -98,8 +98,8 @@ After a Ladder win, the result SHALL show the lap and rival beaten, the match po
 - **THEN** the result shows RUN OVER, the lap and rival reached, the final run score and the best
 
 ### Requirement: No farming
-Stalling SHALL score worse than playing to win. A stalling bot that never sends gunk SHALL score less, on average over a fixed set of seeds against `rival1`, than a finishing bot of the same profile scores over its first two Ladder matches. The stalling bot's points per minute in overtime SHALL be lower than before overtime.
+Stalling SHALL score worse than playing to win. A stalling bot that never sends gunk SHALL score less, on average over a fixed set of seeds against `rival1`, than a finishing bot of the same profile scores over its first two Ladder matches. The stalling bot SHALL also earn fewer points per minute played than the finishing bot, and overtime SHALL end every stalled match before the sim's cutoff.
 
 #### Scenario: Stalling loses out
 - **WHEN** the farming test plays both bots on its fixed seeds
-- **THEN** the stalling bot's average score is below the finishing bot's, and its points per minute drop in overtime
+- **THEN** the stalling bot's average score and points per minute are below the finishing bot's, and none of its matches reaches the cutoff

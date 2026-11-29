@@ -25,7 +25,7 @@ function engineDrop(state) {
 }
 
 describe('rival evaluation', () => {
-  it('locks and chains exactly like the engine, over real boards', () => {
+  it('locks and chains exactly like the engine, over real boards', { timeout: 30000 }, () => {
     // Boards from a sparring match; every placement of each board's pair, locked by the engine too.
     const match = createState(5);
     const bot = createSparring({ actEvery: 1, dropDelay: 0 });

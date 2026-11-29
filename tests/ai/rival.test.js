@@ -110,3 +110,55 @@ describe('CPU rivals', () => {
     expect(bomb?.target.col).toBe(5);
   });
 });
+
+describe('Ladder laps', () => {
+  const { minActEvery, minDropDelay } = RULES.ladder;
+
+  it('plays lap 1 exactly as before laps existed', { timeout: 60000 }, () => {
+    const inputs = (lap) => {
+      const match = createVersus(11);
+      const bot = createRival('rival4', 11, lap ? { lap } : {});
+      const sparring = createSparring();
+      const list = [];
+      while (match.outcome === null && match.tick < 3000) {
+        const input = rivalInput(bot, match.boards[1], match.boards[0]);
+        list.push(input);
+        stepVersus(match, sparringInput(sparring, match.boards[0]), input);
+      }
+      return list;
+    };
+    expect(inputs(1)).toEqual(inputs(0));
+  });
+
+  it.each(RIVALS.map((r) => r.id))('quickens %s in later laps, never below the floors', (id) => {
+    const lap1 = createRival(id, 5);
+    const lap3 = createRival(id, 5, { lap: 3 });
+    const lap99 = createRival(id, 5, { lap: 99 });
+    expect(lap3.actEvery).toBeLessThanOrEqual(lap1.actEvery);
+    expect(lap3.dropDelay).toBeLessThanOrEqual(lap1.dropDelay);
+    expect(lap3.actEvery + lap3.dropDelay).toBeLessThan(lap1.actEvery + lap1.dropDelay);
+    expect(lap99.actEvery).toBe(Math.min(lap1.actEvery, minActEvery));
+    expect(lap99.dropDelay).toBe(Math.min(lap1.dropDelay, minDropDelay));
+  });
+
+  it('keeps its budget and its quicker pace in lap 3', { timeout: 60000 }, () => {
+    const { budget } = RIVALS.find((r) => r.id === 'rival5');
+    const match = createVersus(3, { startLevel: 1 + 2 * RULES.ladder.levelsPerLap });
+    const bot = createRival('rival5', 3, { lap: 3 });
+    const sparring = createSparring();
+    let lastAction = -Infinity;
+    while (match.outcome === null && match.tick < TICKS) {
+      const input = rivalInput(bot, match.boards[1], match.boards[0]);
+      expect(bot.units).toBeLessThanOrEqual(budget);
+      if (input & ACTIONS) {
+        expect(match.tick - lastAction).toBeGreaterThanOrEqual(bot.actEvery);
+        lastAction = match.tick;
+      }
+      stepVersus(match, sparringInput(sparring, match.boards[0]), input);
+    }
+  });
+
+  it('rejects a lap below 1', () => {
+    expect(() => createRival('rival1', 1, { lap: 0 })).toThrow();
+  });
+});

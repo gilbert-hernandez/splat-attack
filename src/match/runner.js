@@ -14,6 +14,7 @@ export default class MatchRunner {
   /**
    * @param {object} options
    * @param {number} options.seed
+   * @param {number} [options.startLevel] both boards' starting level (a later Ladder lap)
    * @param {() => number} options.readInput the player's next tick mask
    * @param {(board: import('../core/engine.js').State, opponent: import('../core/engine.js').State) => number}
    *   [options.readRivalInput] makes it a versus match: the rival's next tick mask, from the rival's
@@ -23,15 +24,17 @@ export default class MatchRunner {
    *   called after every tick with the player's board and events (and the rival's events in versus),
    *   also once the match is over, so animations can finish
    */
-  constructor({ seed, readInput, readRivalInput, onTick = () => {} }) {
+  constructor({ seed, startLevel = 1, readInput, readRivalInput, onTick = () => {} }) {
     /** The versus match, or null when solo. */
-    this.match = readRivalInput ? createVersus(seed) : null;
+    this.match = readRivalInput ? createVersus(seed, { startLevel }) : null;
     /** The player's board. */
-    this.state = this.match ? this.match.boards[0] : createState(seed);
+    this.state = this.match ? this.match.boards[0] : createState(seed, 0, { startLevel });
     /** The rival's board, or null when solo. */
     this.rival = this.match ? this.match.boards[1] : null;
     /** Null once the state was edited: such a match can't be replayed. */
     this.replay = createReplay(seed, this.match !== null);
+    /** The player's inputs alone, for the run record; null with the replay. */
+    this.playerReplay = createReplay(seed);
     this.readInput = readInput;
     this.readRivalInput = readRivalInput;
     this.onTick = onTick;
@@ -73,6 +76,7 @@ export default class MatchRunner {
   advance(ticks, mask) {
     for (let i = 0; i < ticks; i++) {
       const input = mask ?? this.readInput();
+      if (this.playerReplay) recordInput(this.playerReplay, this.match ?? this.state, input);
       if (!this.match) {
         if (this.replay) recordInput(this.replay, this.state, input);
         this.onTick(this.state, step(this.state, input), null);
@@ -94,5 +98,11 @@ export default class MatchRunner {
   /** Call when the state was changed by anything but a tick. */
   dropReplay() {
     this.replay = null;
+    this.playerReplay = null;
+  }
+
+  /** The match's length in ticks. */
+  get ticks() {
+    return (this.match ?? this.state).tick;
   }
 }

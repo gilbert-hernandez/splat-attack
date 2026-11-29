@@ -42,6 +42,8 @@ export default class PauseScene extends Phaser.Scene {
   quit() {
     if (this.left) return;
     this.left = true;
+    // The run ends here; the match in progress adds nothing.
+    /** @type {any} */ (this.scene.get('Match')).quit();
     this.scene.stop('UI');
     this.scene.stop('Match');
     this.scene.start('Title');

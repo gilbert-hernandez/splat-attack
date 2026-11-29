@@ -1,15 +1,24 @@
 // `npm run replays`: replays the stored inputs and rewrites their expected results, after an
 // intended rules change. Missing replays are made; `npm run replays -- --generate` remakes them all.
+// It also remakes the stored Ladder run record (tests/core/runs/ladder.json), whose player is a bot,
+// so it covers the CPU rivals too. A stored result that changed while its file's rulesVersion is
+// still RULES_VERSION means the bump was forgotten: nothing is written and it exits 1.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createSparring, greedyInput, planPair, sparringInput } from '../src/ai/sparring.js';
-import { RULES } from '../src/config/rules.js';
+import { RULES, RULES_VERSION } from '../src/config/rules.js';
 import { createState, step } from '../src/core/engine.js';
 import { createReplay, packInputs, recordInput } from '../src/core/replay.js';
 import { nextInt } from '../src/core/rng.js';
 import { createVersus, stepVersus } from '../src/core/versus.js';
-import { replayResult } from './replayResult.js';
+import { playRun } from '../src/run/play.js';
+import { runRecord } from '../src/run/record.js';
+import { createRun } from '../src/run/run.js';
+import { verifyRecord } from '../src/run/verify.js';
+import { firstDifference, replayResult } from './replayResult.js';
 
 const DIR = new URL('../tests/core/replays/', import.meta.url);
+const RUN_FILE = new URL('../tests/core/runs/ladder.json', import.meta.url);
+const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const MAX_TICKS = 60000;
 
 /** Records a match until it ends or `stop` says so. `pick` chooses each tick's input. */
@@ -66,6 +75,22 @@ function versus(seed) {
   return replay;
 }
 
+/**
+ * The stored Ladder run: the unpaced sparring player against the CPU rivals, from the first seed
+ * whose run has two or three matches, a win and ends in a loss.
+ */
+function ladderRun() {
+  const player = () => {
+    const bot = createSparring({ actEvery: 1, dropDelay: 0 });
+    return (board) => sparringInput(bot, board);
+  };
+  for (let seed = 1; seed <= 200; seed++) {
+    const record = runRecord(playRun(createRun('ladder', seed), player, { maxMatches: 3 }), version);
+    if (record?.end === 'loss' && record.matches.some((m) => m.outcome === 'win')) return record;
+  }
+  throw new Error('No seed gives a suitable Ladder run');
+}
+
 /** The first seed whose replay passes. */
 function find(make, accept) {
   for (let seed = 1; seed <= 500; seed++) {
@@ -92,11 +117,37 @@ const GENERATORS = {
 
 const generate = process.argv.includes('--generate');
 mkdirSync(DIR, { recursive: true });
-for (const [name, make] of Object.entries(GENERATORS)) {
+
+/** Stored files whose results changed under the same rules version. */
+const forgotten = [];
+const planned = Object.entries(GENERATORS).map(([name, make]) => {
   const file = new URL(`${name}.json`, DIR);
-  const replay = generate || !existsSync(file) ? make() : JSON.parse(readFileSync(file, 'utf8')).replay;
+  const stored = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
+  if (stored && stored.rulesVersion === RULES_VERSION) {
+    const difference = firstDifference(stored.expected, replayResult(stored.replay));
+    if (difference) forgotten.push(`${name}.json ${difference}`);
+  }
+  return { name, file, make, stored };
+});
+const storedRun = existsSync(RUN_FILE) ? JSON.parse(readFileSync(RUN_FILE, 'utf8')) : null;
+if (storedRun && storedRun.rulesVersion === RULES_VERSION) {
+  const { ok, difference } = verifyRecord(storedRun.record);
+  if (!ok) forgotten.push(`runs/ladder.json ${difference}`);
+}
+if (forgotten.length > 0) {
+  console.error(`Stored results changed, but RULES_VERSION is still ${RULES_VERSION}:`);
+  for (const line of forgotten) console.error(`  ${line}`);
+  console.error('Raise RULES_VERSION in src/config/rules.js, then run npm run replays again. Nothing was written.');
+  process.exit(1);
+}
+
+for (const { name, file, make, stored } of planned) {
+  const replay = generate || !stored ? make() : stored.replay;
   const expected = replayResult(replay);
-  writeFileSync(file, `{\n"expected": ${JSON.stringify(expected, null, 2)},\n"replay": ${JSON.stringify(replay)}\n}\n`);
+  writeFileSync(
+    file,
+    `{\n"rulesVersion": ${RULES_VERSION},\n"expected": ${JSON.stringify(expected, null, 2)},\n"replay": ${JSON.stringify(replay)}\n}\n`,
+  );
   const gunk =
     'outcome' in expected ? `, ${expected.outcome}, ${expected.cracks} cracks, ${expected.clears} clears` : '';
   const meter = `, ${expected.rinses} rinses, ${expected.bombs} bombs`;
@@ -104,3 +155,9 @@ for (const [name, make] of Object.entries(GENERATORS)) {
     `${name}: ${expected.ticks} ticks, score ${expected.score}, longest chain ${expected.longestChain}${gunk}${meter}`,
   );
 }
+
+mkdirSync(new URL('.', RUN_FILE), { recursive: true });
+const ladder = ladderRun();
+writeFileSync(RUN_FILE, `{\n"rulesVersion": ${RULES_VERSION},\n"record": ${JSON.stringify(ladder)}\n}\n`);
+const outcomes = ladder.matches.map((m) => `rival ${m.rival} ${m.outcome}`).join(', ');
+console.log(`runs/ladder: seed ${ladder.seed}, ${outcomes}, score ${ladder.score}`);

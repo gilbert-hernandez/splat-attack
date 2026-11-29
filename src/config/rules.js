@@ -1,5 +1,10 @@
 // Rules tunables: anything here affects results, so the engine imports only this file. Pure data,
 // integers only. Times are in ticks (60 per second of play).
+
+// Rises with any change to scores, outcomes or rival behavior. Scores and run records compare only
+// within one rulesVersion; the stored replays and run fail the tests if a change forgets it.
+export const RULES_VERSION = 1;
+
 export const RULES = {
   columns: 7,
   visibleRows: 12,
@@ -64,5 +69,34 @@ export const RULES = {
     dropDelay: 30,
     rinseAt: 7,
     bombRows: 4,
+  },
+  // Ladder laps (src/run/run.js): the five rivals make a lap. In lap n both boards start
+  // levelsPerLap * (n - 1) levels up, and the rival's actEvery and dropDelay shrink by lapPacePercent
+  // per lap after the first, never below the floors. Win bonuses grow by bonusLapPercent per lap.
+  ladder: {
+    levelsPerLap: 2,
+    lapPacePercent: 10,
+    minActEvery: 2,
+    minDropDelay: 4,
+    bonusLapPercent: 50,
+  },
+  // Ladder scoring on top of splat points. gunkPoints per gunk an attack makes, cancelled included.
+  // A win adds speedPoints less speedDecay per decayTicks played (never below 0) plus cleanPoints per
+  // empty visible cell of the player's board.
+  bonus: {
+    gunkPoints: 30,
+    speedPoints: 3000,
+    speedDecay: 20,
+    decayTicks: 60,
+    cleanPoints: 20,
+  },
+  // Ladder overtime (src/core/versus.js): from startTick, every everyTicks both boards get
+  // first + step * k pending gunk (k counts earlier intervals), at most max.
+  overtime: {
+    startTick: 10800,
+    everyTicks: 900,
+    first: 1,
+    step: 1,
+    max: 6,
   },
 };

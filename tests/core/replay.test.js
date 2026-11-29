@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { firstDifference, replayResult } from '../../scripts/replayResult.js';
-import { RULES } from '../../src/config/rules.js';
+import { firstDifference, replayResult, rulesHint } from '../../scripts/replayResult.js';
+import { RULES, RULES_VERSION } from '../../src/config/rules.js';
 import { INPUT, createState, step } from '../../src/core/engine.js';
 import { createReplay, hashState, packInputs, playReplay, recordInput } from '../../src/core/replay.js';
 import { createVersus, stepVersus } from '../../src/core/versus.js';
@@ -188,11 +188,20 @@ const DIR = new URL('./replays/', import.meta.url);
 const stored = readdirSync(DIR).map((file) => ({ file, ...JSON.parse(readFileSync(new URL(file, DIR), 'utf8')) }));
 
 describe('stored replays', () => {
-  it.each(stored)('$file gives its expected result', ({ file, replay, expected }) => {
+  it.each(stored)('$file gives its expected result', ({ file, replay, expected, rulesVersion }) => {
     const difference = firstDifference(expected, replayResult(replay));
-    if (difference) {
-      throw new Error(`${file} ${difference}. If the rules change is intended, run: npm run replays`);
-    }
+    if (difference) throw new Error(`${file} ${difference}. ${rulesHint(rulesVersion, RULES_VERSION)}`);
+  });
+
+  it.each(stored)('$file was made with the current rules version', ({ file, rulesVersion }) => {
+    if (rulesVersion !== RULES_VERSION) throw new Error(`${file}: ${rulesHint(rulesVersion, RULES_VERSION)}`);
+  });
+
+  it('asks for a rules version bump only when the version is unchanged', () => {
+    expect(rulesHint(2, 2)).toContain('raise RULES_VERSION');
+    expect(rulesHint(1, 2)).toContain('made with 1');
+    expect(rulesHint(undefined, 1)).toContain('npm run replays');
+    expect(rulesHint(undefined, 1)).not.toContain('raise RULES_VERSION');
   });
 
   it('cover a top-out, a chain of 3 or more and an unfinished chain', () => {

@@ -4,6 +4,26 @@ All notable changes to Splat Attack. The format follows [Keep a Changelog](https
 
 Versioning is [SemVer](https://semver.org/) 0.x. Each Dev ticket bumps the patch, and the last ticket of a milestone bumps the minor (M1 = 0.1.0, M2 = 0.2.0, M3 = 0.3.0). Ticket numbers (SA-n) refer to the Splat Attack project in Vikunja.
 
+## [0.1.11] - 2026-11-28
+
+### Added
+
+- **Ladder runs** (SA-12): choosing Ladder starts a run. The five rivals make a lap, and beating `rival5` starts the next lap at `rival1`. The first loss or draw ends the run, and its score stands: there are no continues. Going back to the title, from Pause or from a result, ends the run too, and an unfinished match adds nothing. The rival label shows the lap (`L1 · RIVAL 3 · PAINTER`, or `L1 #3 PAINTER` in portrait).
+- **Harder laps** (SA-12): each lap starts both boards 2 levels higher, and the rival acts and drops 10% sooner per lap (with minimum values).
+- **Run score** (SA-12): the sum of each match's points plus each win's bonus. Ladder also pays 30 points for every gunk your attacks make, cancelled gunk included. A win adds a **speed bonus** (3000, less 20 for each second played) and a **clean bonus** (20 for each empty visible cell). Later laps raise both by 50% per lap.
+- **Overtime** (SA-12): from 3:00 into a Ladder match, gunk lands on both boards every 15 seconds: 1 at first, one more each time, up to 6. Endless has no overtime.
+- **No farming** (SA-12): `npm run sim -- --farming` plays a finishing bot and a stalling bot (the same CPU profile, its attacks thrown away) against `rival1` on 40 seeds. Stalling must score less than finishing, earn less per minute, and always end before the cutoff. Today the staller averages 19,679 points against the finisher's 34,699 over two matches, and 3,861 points a minute against 5,153. All 40 stalls ended. A short version runs in `npm test`.
+- **Run records** (SA-12): every finished run, Ladder or Endless, makes a JSON record with the game version, `rulesVersion`, mode, run seed, the player's inputs for each match, the score, a per-match breakdown and stats. Each match's seed comes from the run seed, and the rivals' inputs are never stored.
+- **`npm run verify -- run.json`** (SA-12): replays a record in Node, recomputing the rivals, every match's points and bonus, and the run score. It prints the breakdown and exits non-zero on any difference, or if the record's `rulesVersion` isn't this build's.
+- **Personal bests** (SA-12): the best run score for each mode and `rulesVersion`, kept in the browser only. The result shows the best, or NEW BEST. If storage is blocked, the result still shows. In dev builds, `J` on the result downloads the last run record.
+- **`rulesVersion` 1** (SA-12): a version for the rules, in `src/config/rules.js`. The stored replays, and a new stored Ladder run against the CPU rivals, keep the `rulesVersion` they were made with. If a change alters them without raising it, `npm test` fails and asks for the bump, and `npm run replays` refuses to rewrite them.
+
+### Changed
+
+- **Result** (SA-12): after a Ladder win, it shows the match points, gunk points, speed and clean bonus, and the run score so far; playing again goes on to the next rival. When a run ends, it shows RUN OVER, the run score and the best; playing again starts a new run. SA-13 restyles this screen.
+- **ROOKIE** (SA-12): overtime gunk comes on a clock, so `rival1` now plays at the sparring pace (an action every 6 ticks, a drop delay of 30) and Rinses once 6 gunk is pending. It is still the weakest rival: it beats the sparring rival 67% of the time and loses 79% of the time to the RUSHER. Every rival pass check and `rival1`'s variety checks pass.
+- **Replays:** every stored replay was remade for `rulesVersion` 1, and the plain-rival baseline was re-pinned, because overtime and gunk points change long matches.
+
 ## [0.1.10] - 2026-11-28
 
 ### Added

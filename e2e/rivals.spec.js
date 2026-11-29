@@ -40,39 +40,40 @@ async function playAgain(page) {
   await waitFrames(page);
 }
 
-test('Ladder climbs the rivals on wins, repeats on a loss, and the result names the rival', async ({ page }) => {
+test('Ladder climbs the rivals on wins, restarts after a loss, wraps into lap 2, and names the rival', async ({
+  page,
+}) => {
+  // Seven matches end in this test, which takes a while on a loaded machine.
+  test.setTimeout(60000);
   const problems = await openGame(page);
   await startMatch(page, 'ladder');
-  expect(await rival(page)).toMatchObject({ number: 1, bot: 'rival1', label: 'RIVAL 1 · ROOKIE' });
+  expect(await rival(page)).toMatchObject({ number: 1, bot: 'rival1', label: 'L1 · RIVAL 1 · ROOKIE' });
 
   await endMatch(page, 'KeyW');
-  expect(await resultMode(page)).toBe('LADDER · RIVAL 1 · ROOKIE');
+  expect(await resultMode(page)).toBe('LADDER · L1 · RIVAL 1 · ROOKIE');
   await playAgain(page);
-  expect(await rival(page)).toMatchObject({ number: 2, bot: 'rival2', label: 'RIVAL 2 · RUSHER' });
+  expect(await rival(page)).toMatchObject({ number: 2, bot: 'rival2', label: 'L1 · RIVAL 2 · RUSHER' });
 
+  // A loss ends the run: playing again starts over at rival 1.
   await endMatch(page, 'KeyR');
   await playAgain(page);
-  expect(await rival(page)).toMatchObject({ number: 2, bot: 'rival2' });
+  expect(await rival(page)).toMatchObject({ number: 1, bot: 'rival1', label: 'L1 · RIVAL 1 · ROOKIE' });
 
+  // V steps to rival 5; beating it goes on to rival 1 in lap 2.
+  for (let i = 0; i < 4; i++) await press(page, 'KeyV');
+  expect(await rival(page)).toMatchObject({ number: 5, bot: 'rival5', label: 'L1 · RIVAL 5 · ACE' });
   await endMatch(page, 'KeyW');
   await playAgain(page);
-  expect(await rival(page)).toMatchObject({ number: 3, bot: 'rival3', label: 'RIVAL 3 · PAINTER' });
+  expect(await rival(page)).toMatchObject({ number: 1, bot: 'rival1', label: 'L2 · RIVAL 1 · ROOKIE' });
 
-  // V steps to rival 5; beating it goes back to rival 1.
-  for (let i = 0; i < 2; i++) await press(page, 'KeyV');
-  expect(await rival(page)).toMatchObject({ number: 5, bot: 'rival5', label: 'RIVAL 5 · ACE' });
-  await endMatch(page, 'KeyW');
-  await playAgain(page);
-  expect(await rival(page)).toMatchObject({ number: 1, bot: 'rival1' });
-
-  // Back to the title resets the climb.
+  // Back to the title ends the run.
   await press(page, 'KeyV');
   await endMatch(page, 'KeyW');
   await page.keyboard.press('Escape');
   await waitForScene(page, 'Title');
   await waitFrames(page);
   await startMatch(page, 'ladder');
-  expect(await rival(page)).toMatchObject({ number: 1, bot: 'rival1' });
+  expect(await rival(page)).toMatchObject({ number: 1, bot: 'rival1', label: 'L1 · RIVAL 1 · ROOKIE' });
   expect(problems).toEqual([]);
 });
 
@@ -87,7 +88,7 @@ test('V moves to the next rival with a new seed, and wraps; it does nothing in E
     seeds.add(now.seed);
   }
   await press(page, 'KeyV');
-  expect(await rival(page)).toMatchObject({ number: 1, bot: 'rival1', label: 'RIVAL 1 · ROOKIE' });
+  expect(await rival(page)).toMatchObject({ number: 1, bot: 'rival1', label: 'L1 · RIVAL 1 · ROOKIE' });
   expect(seeds.size).toBe(5);
 
   await page.keyboard.press('Escape');
@@ -122,6 +123,6 @@ test.describe('portrait', () => {
   test('the label uses its short form', async ({ page }) => {
     await openGame(page);
     await startMatch(page, 'ladder');
-    expect((await rival(page)).label).toBe('#1 ROOKIE');
+    expect((await rival(page)).label).toBe('L1 #1 ROOKIE');
   });
 });

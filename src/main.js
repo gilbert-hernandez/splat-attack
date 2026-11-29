@@ -65,4 +65,9 @@ const game = new Phaser.Game({
 
 if (import.meta.env.DEV) {
   window.__GAME__ = game; // read by browser tests
+  // The run in play and the last finished run's record, for tests and the record debug key.
+  Object.defineProperties(game, {
+    run: { get: () => game.registry.get('run') ?? null },
+    lastRun: { get: () => game.registry.get('lastRun') ?? null },
+  });
 }

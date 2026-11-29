@@ -1,5 +1,6 @@
 import { CLOCK } from '../config/input.js';
 import { levelAt } from '../core/level.js';
+import { createTally, tallyEvents } from '../run/run.js';
 
 /**
  * @typedef {object} Stats
@@ -15,16 +16,22 @@ import { levelAt } from '../core/level.js';
 /** Follows a match's events for what the state doesn't keep. */
 export default class MatchStats {
   constructor() {
-    this.longestChain = 0;
-    this.gunkSent = 0;
+    this.tally = createTally();
+  }
+
+  /** The longest chain so far. */
+  get longestChain() {
+    return this.tally.longestChain;
+  }
+
+  /** All gunk the player's attacks made so far, cancelled included. */
+  get gunkSent() {
+    return this.tally.gunk;
   }
 
   /** @param {import('../core/engine.js').Event[]} events one tick's events */
   add(events) {
-    for (const event of events) {
-      if (event.type === 'splat') this.longestChain = Math.max(this.longestChain, event.chain);
-      if (event.type === 'attack') this.gunkSent += event.gunk;
-    }
+    tallyEvents(this.tally, events);
   }
 
   /**
@@ -32,9 +39,9 @@ export default class MatchStats {
    * @param {import('../core/versus.js').Outcome} [outcome]
    * @returns {Stats}
    */
-  summary({ score, pairs, tick }, outcome = null) {
+  summary({ score, pairs, tick, startLevel }, outcome = null) {
     const { longestChain, gunkSent } = this;
-    return { score, level: levelAt(pairs), pairs, longestChain, ticks: tick, gunkSent, outcome };
+    return { score, level: levelAt(pairs, startLevel), pairs, longestChain, ticks: tick, gunkSent, outcome };
   }
 }
 

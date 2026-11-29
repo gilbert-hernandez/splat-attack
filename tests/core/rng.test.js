@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { nextInt, nextUint32, seedRng } from '../../src/core/rng.js';
+import { deriveSeed, nextInt, nextUint32, seedRng } from '../../src/core/rng.js';
+import { createState } from '../../src/core/engine.js';
 
 const take = (seed, count, draw) => {
   let rng = seedRng(seed);
@@ -52,5 +53,32 @@ describe('rng', () => {
 
   it.each([-1, 0.5, 2 ** 32, NaN, '1', undefined])('rejects the seed %s', (seed) => {
     expect(() => seedRng(/** @type {any} */ (seed))).toThrow(String(seed));
+  });
+});
+
+describe('deriveSeed', () => {
+  it('gives the same seed for the same run seed and index', () => {
+    expect(deriveSeed(12345, 3)).toBe(deriveSeed(12345, 3));
+  });
+
+  it('gives different seeds across a run', () => {
+    for (const run of [0, 1, 0xffffffff, 987654321]) {
+      const seeds = new Set(Array.from({ length: 1000 }, (_, i) => deriveSeed(run, i)));
+      expect(seeds.size).toBe(1000);
+    }
+  });
+
+  it('always gives a valid match seed', () => {
+    for (let i = 0; i < 200; i++) {
+      const seed = deriveSeed(i * 7919, i);
+      expect(Number.isInteger(seed) && seed >= 0 && seed <= 0xffffffff).toBe(true);
+      expect(() => createState(seed)).not.toThrow();
+    }
+  });
+
+  it('rejects bad run seeds and indexes', () => {
+    expect(() => deriveSeed(-1, 0)).toThrow();
+    expect(() => deriveSeed(1, -1)).toThrow();
+    expect(() => deriveSeed(1, 0.5)).toThrow();
   });
 });

@@ -37,6 +37,7 @@ export const INPUT = { LEFT: 1, RIGHT: 2, ROTATE_CW: 4, ROTATE_CCW: 8, SOFT_DROP
  * @property {number} meter the paint meter, 0 to RULES.meter.max
  * @property {number} meterLock pairs still to spawn before the meter fills again
  * @property {boolean} armed a Bomb waits for the next falling pair
+ * @property {number} startLevel the level of the first pair (a later Ladder lap starts higher)
  */
 
 /**
@@ -54,6 +55,7 @@ export const INPUT = { LEFT: 1, RIGHT: 2, ROTATE_CW: 4, ROTATE_CCW: 8, SOFT_DROP
  *   | {type: 'rinse', removed: number}
  *   | {type: 'bomb', target: {col: number, row: number}, cells: {col: number, row: number, was: number}[], color: number}
  *   | {type: 'chainEnd', chain: number, points: number}
+ *   | {type: 'overtime', gunk: number, pending: number}
  *   | {type: 'over', score: number}} Event
  */
 
@@ -64,9 +66,13 @@ export const SPAWN = { col: COLUMNS >> 1, row: RULES.hiddenRows };
  * @param {number} seed unsigned 32-bit integer
  * @param {number} [side] 0 for the player, 1 for the rival: both get the same pairs, but different
  *   gunk columns
+ * @param {{startLevel?: number}} [options] startLevel: the first pair's level, from 1
  * @returns {State}
  */
-export function createState(seed, side = 0) {
+export function createState(seed, side = 0, { startLevel = 1 } = {}) {
+  if (!Number.isSafeInteger(startLevel) || startLevel < 1) {
+    throw new Error(`Start level must be a whole number from 1, got ${String(startLevel)}`);
+  }
   /** @type {State} */
   const state = {
     tick: 0,
@@ -88,6 +94,7 @@ export function createState(seed, side = 0) {
     meter: 0,
     meterLock: 0,
     armed: false,
+    startLevel,
   };
   state.gunkRng = gunkSeed(state.rng, side);
   while (state.queue.length < RULES.nextPairs) state.queue.push(drawPair(state));
@@ -149,7 +156,7 @@ function stepPair(state, input, events) {
   const turn = axis(input, INPUT.ROTATE_CCW, INPUT.ROTATE_CW);
   if (move !== 0) movePair(grid, pair, move);
   if (turn !== 0) rotatePair(grid, pair, turn);
-  fallPair(grid, pair, softDrop ? RULES.softDropSpeed : fallSpeedAt(levelAt(state.pairs)));
+  fallPair(grid, pair, softDrop ? RULES.softDropSpeed : fallSpeedAt(levelAt(state.pairs, state.startLevel)));
 
   if (!isGrounded(grid, pair)) return;
   pair.budget = Math.max(0, pair.budget - 1);

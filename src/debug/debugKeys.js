@@ -44,10 +44,11 @@ export default class DebugKeys {
     else if (action === 'end') this.forceEnd(0);
   }
 
-  /** Starts a new match, on a new seed, against the next rival; the climb carries on from there. */
+  /** Starts a new match, on a new seed, against the next rival in the same lap; the run can't be recorded after this. */
   nextRival() {
     const { match } = this;
-    match.rival = (match.rival % RIVALS.length) + 1;
+    const { run } = match;
+    run.rival = (run.rival % RIVALS.length) + 1;
     match.begin(match.randomSeed());
   }
 

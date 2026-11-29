@@ -8,6 +8,8 @@
 //   --variety     each rival plays 200 bot seeds on one piece seed (--seed) against a fixed opponent,
 //                 varied and plain, and is checked for distinct openings, overlap, strength and
 //                 player-score bands. With --quick, only the first 8 pairs and the opening checks.
+//   --farming     a finishing and a stalling bot play Ladder on the same seeds (default 40, or 4
+//                 with --quick); stalling must score less, earn less per minute, and always end.
 import {
   checks,
   format,
@@ -18,12 +20,17 @@ import {
   summarizeVariety,
   varietyChecks,
 } from './simCore.js';
+import { farmingChecks, formatFarming, summarizeFarming } from './simFarming.js';
 
 const started = performance.now();
 const options = parseArgs(process.argv.slice(2));
 const records = await runSim(options);
 let results;
-if (options.variety) {
+if (options.farming) {
+  const summary = summarizeFarming(records);
+  results = farmingChecks(summary);
+  console.log(formatFarming(summary, results));
+} else if (options.variety) {
   const summary = summarizeVariety(records, options);
   results = varietyChecks(summary, options);
   console.log(formatVariety(summary, results, options));

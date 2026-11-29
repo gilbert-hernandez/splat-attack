@@ -29,6 +29,6 @@ export default class UIScene extends Phaser.Scene {
   update() {
     const { state } = /** @type {any} */ (this.scene.get('Match')).runner;
     this.scoreText.setText(`SCORE ${state.score}`);
-    this.levelText.setText(`LEVEL ${levelAt(state.pairs)}`);
+    this.levelText.setText(`LEVEL ${levelAt(state.pairs, state.startLevel)}`);
   }
 }

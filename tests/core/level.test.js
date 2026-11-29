@@ -3,6 +3,7 @@ import { RULES } from '../../src/config/rules.js';
 import { INPUT, createState, step } from '../../src/core/engine.js';
 import { fallSpeedAt, levelAt } from '../../src/core/level.js';
 import { stateWith } from './fixtures.js';
+import { createVersus } from '../../src/core/versus.js';
 
 describe('speed ramp', () => {
   it.each([
@@ -65,5 +66,33 @@ describe('speed ramp', () => {
       step(state);
     }
     expect(levelAt(state.pairs)).toBe(2);
+  });
+});
+
+describe('starting level', () => {
+  it('counts from the start level', () => {
+    expect(levelAt(1, 5)).toBe(5);
+    expect(levelAt(RULES.pairsPerLevel + 1, 5)).toBe(6);
+  });
+
+  it('falls at the start level speed from the first pair', () => {
+    const fast = createState(3, 0, { startLevel: 5 });
+    const plain = createState(3);
+    expect(fast.startLevel).toBe(5);
+    expect(plain.startLevel).toBe(1);
+    step(fast);
+    step(plain);
+    expect(fast.pair.progress).toBe(fallSpeedAt(5));
+    expect(plain.pair.progress).toBe(fallSpeedAt(1));
+  });
+
+  it('starts both versus boards at the start level', () => {
+    const match = createVersus(3, { startLevel: 3 });
+    expect(match.boards.map((b) => b.startLevel)).toEqual([3, 3]);
+  });
+
+  it('rejects a start level below 1', () => {
+    expect(() => createState(3, 0, { startLevel: 0 })).toThrow();
+    expect(() => createState(3, 0, { startLevel: 1.5 })).toThrow();
   });
 });

@@ -1,19 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import { createRival, rivalInput } from '../../src/ai/rival.js';
 import { createSparring, sparringInput } from '../../src/ai/sparring.js';
+import { rulesHint } from '../../scripts/replayResult.js';
+import { RULES_VERSION } from '../../src/config/rules.js';
 import { createVersus, stepVersus } from '../../src/core/versus.js';
 
 // The SA-10 rivals, pinned: with their variety off (`plain`), each rival must play exactly as it did
 // before SA-11, move for move. The variety checks in `npm run sim -- --variety` compare against this
-// baseline. The hashes were recorded on the SA-10 code.
+// baseline. The hashes were recorded on the SA-10 code, and re-pinned at rulesVersion 1 (SA-12),
+// whose overtime changes the three matches that last past it, and which gave rival1 the sparring
+// pace and an earlier Rinse.
+
+const PINNED_RULES = 1;
 
 const SEED = 7;
 const MAX_TICKS = 36000;
 
 const PINNED = {
-  rival1: '26642:86534d23',
-  rival2: '16245:9572af56',
-  rival3: '13642:bdc439e0',
+  rival1: '15456:6c59806c',
+  rival2: '16938:82deebc4',
+  rival3: '13186:57dc0af',
   rival4: '4990:f8225d0f',
   rival5: '3011:4ebe003c',
 };
@@ -34,6 +40,7 @@ function baselineHash(id) {
 
 describe('plain rivals play as in SA-10', () => {
   it.each(Object.keys(PINNED))('%s', { timeout: 120000 }, (id) => {
-    expect(baselineHash(id)).toBe(PINNED[id]);
+    const hint = rulesHint(PINNED_RULES, RULES_VERSION).replace('run: npm run replays', 're-pin these hashes');
+    expect(baselineHash(id), hint).toBe(PINNED[id]);
   });
 });

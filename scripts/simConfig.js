@@ -27,4 +27,11 @@ export const SIM = {
     scoreBandPercent: 15,
     spreadPercent: 125,
   },
+  // `--farming`: seeds (and --quick seeds, also run by npm test), and the CPU profile both farming bots
+  // play with. The checks are the Ladder's no-farming rules.
+  farming: {
+    matches: 40,
+    quickMatches: 4,
+    player: 'rival3',
+  },
 };

@@ -131,7 +131,8 @@ describe('landscape match in touch mode', () => {
 describe('rival label', () => {
   // Monospace glyphs are about 0.6 em wide.
   const fits = ({ width, height, size, format }) => {
-    const longest = Math.max(...RIVALS.map((r) => rivalLabel(r.number, format).length));
+    // Two-digit laps included.
+    const longest = Math.max(...RIVALS.map((r) => rivalLabel(r.number, format, 10).length));
     return longest * size * 0.6 <= width && size <= height;
   };
   const layouts = [

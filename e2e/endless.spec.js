@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { RULES } from '../src/config/rules.js';
 import {
   advance,
   advanceToEnd,
@@ -92,54 +93,82 @@ test('a top-out shows the board and the message, then the result once', async ({
   expect(problems).toEqual([]);
 });
 
-for (const mode of ['endless', 'ladder']) {
-  test(`the ${mode} result shows a known match's numbers`, async ({ page }) => {
-    await openGame(page);
-    await startStopped(page, mode);
-    await setState(page, { score: 4321, pairs: 23, tick: 60 * 83 });
-    await page.evaluate(() => {
-      const match = /** @type {any} */ (window.__GAME__.scene.getScene('Match'));
-      match.stats.longestChain = 5;
-      match.finish();
-    });
-    await waitForScene(page, 'Result');
-    await waitFrames(page);
-    expect(await read(page, 'Result', 'mode')).toBe(mode);
-    expect(await read(page, 'Result', 'scoreText.text')).toBe('SCORE 4321');
-    const rows = await page.evaluate(() =>
-      /** @type {any} */ (window.__GAME__.scene.getScene('Result')).statTexts.map((t) => t.text),
-    );
-    expect(rows).toEqual(['LEVEL 3', 'PAIRS 23', 'LONGEST CHAIN 5', 'TIME 1:23']);
-  });
-}
-
-test('a won Ladder result shows WIN, the score and the gunk sent', async ({ page }) => {
+test("the endless result shows a known match's numbers", async ({ page }) => {
   await openGame(page);
-  await startStopped(page, 'ladder');
+  await startStopped(page, 'endless');
   await setState(page, { score: 4321, pairs: 23, tick: 60 * 83 });
-  await page.evaluate(async () => {
-    const url = '/src/core/versus.js';
-    const { forceTopOut } = await import(/* @vite-ignore */ url);
+  await page.evaluate(() => {
     const match = /** @type {any} */ (window.__GAME__.scene.getScene('Match'));
-    forceTopOut(match.runner.match, 1);
-    match.stats.longestChain = 5;
-    match.stats.gunkSent = 9;
+    match.stats.tally.longestChain = 5;
     match.finish();
   });
   await waitForScene(page, 'Result');
   await waitFrames(page);
-  const texts = await page.evaluate(() => {
+  expect(await read(page, 'Result', 'mode')).toBe('endless');
+  expect(await read(page, 'Result', 'scoreText.text')).toBe('SCORE 4321');
+  const rows = await page.evaluate(() =>
+    /** @type {any} */ (window.__GAME__.scene.getScene('Result')).statTexts.map((t) => t.text),
+  );
+  // startStopped picks its own seed, so the run can't be recorded and sets no best.
+  expect(rows).toEqual(['LEVEL 3 · PAIRS 23', 'LONGEST CHAIN 5 · TIME 1:23', 'BEST -']);
+});
+
+/** Ends the stopped Ladder match with a top-out on one side, with known numbers, and opens the result. */
+async function ladderResult(page, side) {
+  await openGame(page);
+  await startStopped(page, 'ladder');
+  await setState(page, { score: 4321, pairs: 23, tick: 60 * 83 });
+  await page.evaluate(async (topOut) => {
+    const url = '/src/core/versus.js';
+    const { forceTopOut } = await import(/* @vite-ignore */ url);
+    const match = /** @type {any} */ (window.__GAME__.scene.getScene('Match'));
+    forceTopOut(match.runner.match, topOut);
+    match.runner.match.tick = 60 * 83;
+    match.stats.tally.longestChain = 5;
+    match.stats.tally.gunk = 9;
+    match.finish();
+  }, side);
+  await waitForScene(page, 'Result');
+  await waitFrames(page);
+  return page.evaluate(() => {
     const result = /** @type {any} */ (window.__GAME__.scene.getScene('Result'));
     return {
-      heading: result.children.list.find((c) => c.text === 'WIN')?.text,
+      heading: result.children.list.find((c) => ['WIN', 'LOSS'].includes(c.text))?.text,
+      score: result.scoreText.text,
       rows: result.statTexts.map((t) => t.text),
+      run: result.run,
     };
   });
-  expect(await read(page, 'Result', 'scoreText.text')).toBe('SCORE 4321');
-  expect(texts).toEqual({
-    heading: 'WIN',
-    rows: ['LEVEL 3', 'PAIRS 23', 'LONGEST CHAIN 5', 'TIME 1:23', 'GUNK SENT 9'],
-  });
+}
+
+test('a won Ladder result shows WIN, the breakdown, the run score and the gunk sent', async ({ page }) => {
+  const { heading, score, rows, run } = await ladderResult(page, 1);
+  const gunk = 9 * RULES.bonus.gunkPoints;
+  const { speed, clean } = run.matches[0].bonus;
+  expect(heading).toBe('WIN');
+  expect(score).toBe(`RUN ${4321 + speed + clean}`);
+  expect(speed).toBe(RULES.bonus.speedPoints - 83 * RULES.bonus.speedDecay);
+  expect(rows).toEqual([
+    `MATCH ${4321 - gunk} · GUNK ${gunk}`,
+    `SPEED ${speed} · CLEAN ${clean}`,
+    'LEVEL 3 · PAIRS 23',
+    'LONGEST CHAIN 5 · TIME 1:23',
+    'GUNK SENT 9',
+  ]);
+});
+
+test('a lost Ladder result shows LOSS, RUN OVER and the best', async ({ page }) => {
+  const { heading, score, rows } = await ladderResult(page, 0);
+  const gunk = 9 * RULES.bonus.gunkPoints;
+  expect(heading).toBe('LOSS');
+  expect(score).toBe('RUN OVER 4321');
+  expect(rows).toEqual([
+    `MATCH ${4321 - gunk} · GUNK ${gunk}`,
+    'BEST -',
+    'LEVEL 3 · PAIRS 23',
+    'LONGEST CHAIN 5 · TIME 1:23',
+    'GUNK SENT 9',
+  ]);
 });
 
 test('pausing holds the result back, and Quit then skips it', async ({ page }) => {

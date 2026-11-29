@@ -55,9 +55,10 @@ function check(replay) {
 function checkTick(board, state, events) {
   const { model } = board;
   model.tick(snapshot(state), snapshot(events));
-  // As one settle or splat ends, nothing may still be moving.
+  // As one settle or splat ends, nothing may still be moving. Overtime gunk comes on a timer, not
+  // at a phase boundary, so it doesn't count.
   const moved = [...model.blobs.values()].some((b) => model.isFalling(b) && b.fall.start < model.ticks);
-  if (events.length > 0) expect(moved).toBe(false);
+  if (events.some((e) => e.type !== 'overtime')) expect(moved).toBe(false);
   if (events.some((e) => e.type === 'settle')) expect([model.splats, model.breaks]).toEqual([[], []]);
   // Rendering every state must work, frozen.
   model.drawBridges();

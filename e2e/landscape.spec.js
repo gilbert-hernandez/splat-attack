@@ -14,8 +14,13 @@ const places = (page, key) =>
         const text = o.type === 'Text';
         const name = text ? o.text.split('\n')[0].replace(/^v\d.*/, 'version') : (o.texture?.key ?? '');
         const size = text ? o.style.fontSize : `${o.displayWidth}x${o.displayHeight}`;
-        const line = `${prefix}${o.type} ${name} ${o.x},${o.y} ${size} origin ${o.originX},${o.originY} depth ${o.depth}`;
-        return [line + (o.visible ? '' : ' hidden'), ...(o.list ? list(o.list, `${prefix}${o.type}>`) : [])];
+        // A hidden pool sprite keeps whatever it last showed, which can depend on frames played before
+        // the test's seed took over, so only its type and depth count.
+        const pooled = !o.visible && o.type === 'Sprite';
+        const line = pooled
+          ? `${prefix}${o.type} depth ${o.depth} hidden`
+          : `${prefix}${o.type} ${name} ${o.x},${o.y} ${size} origin ${o.originX},${o.originY} depth ${o.depth}`;
+        return [line + (o.visible || pooled ? '' : ' hidden'), ...(o.list ? list(o.list, `${prefix}${o.type}>`) : [])];
       });
     return list(window.__GAME__.scene.getScene(k).children.list, '').sort();
   }, key);

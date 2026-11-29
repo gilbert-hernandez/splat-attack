@@ -52,6 +52,15 @@ describe('engine purity lint', () => {
     ).toEqual([]);
   });
 
+  it('also covers src/run, which may import core and ai', async () => {
+    expect(await problems('export const x = Math.random();', 'src/run/sample.js')).not.toEqual([]);
+    expect(await problems("import Phaser from 'phaser'; export default Phaser;", 'src/run/sample.js')).not.toEqual([]);
+    expect(await problems("import x from '../match/stats.js'; export default x;", 'src/run/sample.js')).not.toEqual([]);
+    const code =
+      "import { createRival } from '../ai/rival.js';\nimport { step } from '../core/engine.js';\nexport default [createRival, step];";
+    expect(await problems(code, 'src/run/sample.js')).toEqual([]);
+  });
+
   it('allows pure code', async () => {
     const code = `import { RULES } from '../config/rules.js';
 import { createGrid } from './grid.js';

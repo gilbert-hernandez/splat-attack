@@ -13,10 +13,11 @@ Score is the point of Splat Attack, but today a Ladder "run" isn't really one. E
 - **Run score.** The run score is the sum of the player's match scores plus each win's bonus. Ladder also pays a few points for every gunk the player's attacks make, so pressing the rival pays. Endless doesn't pay this, because its attacks go nowhere. Ladder and Endless scores are never mixed.
 - **Win bonus.** A win adds a **speed bonus**, which shrinks every second the match lasts and reaches 0 when overtime starts, plus a **clean bonus** for each empty visible cell on the player's board. Later laps multiply both.
 - **No farming.**
-  - **Overtime.** From a set match time on, gunk lands on both boards on a timer, and the amount grows the longer the match lasts.
+  - **Overtime.** From 3:00 on, gunk lands on both boards every 15 seconds, and the amount grows the longer the match lasts.
   - **Shrinking bonus.** The win bonus shrinks over the match, as above.
   - Together these mean stalling against an easy rival costs more than winning and moving on.
-  - **Farming test.** A **stalling bot** never sends gunk; it banks points and lets the rival live. It must score worse than a **finishing bot** that plays to win. The check runs in a Vitest test and in `npm run sim -- --farming`.
+  - **Farming test.** A **stalling bot** never sends gunk; it banks points and lets the rival live. It must score worse, and earn fewer points per minute, than a **finishing bot** that plays to win, and overtime must end every stalled match. The check runs in a Vitest test and in `npm run sim -- --farming`.
+- **ROOKIE keeps up with overtime** (decided during apply). Overtime gunk comes on a clock, and `rival1` was slower than the sparring baseline and never Rinsed, so it fell to 29% against sparring. It now plays at the sparring pace (an action every 6 ticks, a drop delay of 30) and Rinses once 6 gunk is pending. It is still the weakest rival: 67% against sparring, and it loses 79% of the time to `rival2`.
 - **Run records.** Every finished run, Ladder or Endless, makes a JSON record. It holds the format, game version, `rulesVersion`, mode, run seed, the player's inputs for each match, the score, a per-match breakdown and stats. Only the player's inputs are stored. The rival's inputs are recomputed from the seed, so editing a record can't make a rival play badly. If the player quits to the title mid-run, the run ends there: unfinished matches add nothing and the finished ones stand.
 - **`npm run verify -- run.json`.** It replays a record in Node, re-running the rivals. Then it recomputes every match score and bonus, checks every outcome (each match before the last is a win, and Ladder's last match is a loss, a draw or a quit), and compares the total with the claimed score. It prints the breakdown and exits non-zero on any mismatch, or if the record's `rulesVersion` isn't the one this build has.
 - **`rulesVersion`.** A new integer in `src/config/rules.js`, starting at **1**. The stored replays and a new stored Ladder run record keep the `rulesVersion` they were made with. If a change alters their results but leaves `rulesVersion` alone, `npm test` fails and says to bump it. After that bump, `npm run replays` rewrites their expected values. It refuses to rewrite changed results while `rulesVersion` is unchanged.
@@ -32,7 +33,7 @@ Score is the point of Splat Attack, but today a Ladder "run" isn't really one. E
 - No leaderboard, no accounts, no names and no network calls. Records and bests stay on the device.
 - No protection against a determined cheater beyond replay checks: the hash finds mistakes, and a record is signed by nobody. Server-side verification comes with the leaderboard.
 - No HUD redesign, mode-select changes or styled result breakdown (SA-13). No art or sound.
-- No rebalancing of the five rivals within a lap. The Builder-vs-Painter margin stays as SA-11 left it.
+- No rebalancing of the five rivals within a lap beyond ROOKIE's pace and Rinse. The Builder-vs-Painter margin stays as SA-11 left it.
 - No continues, no lap select and no saving a run in progress across page reloads.
 
 ## Capabilities

@@ -33,7 +33,7 @@ export const RIVALS = [
     id: 'rival1',
     number: 1,
     style: 'ROOKIE',
-    pace: { actEvery: 10, dropDelay: 40 },
+    pace: { actEvery: 6, dropDelay: 30 },
     lookahead: 1,
     beam: 1,
     budget: 6,
@@ -51,7 +51,7 @@ export const RIVALS = [
       spawnColumn: -6,
       gunk: -4,
     },
-    meter: { rinseAt: 18, rinseBias: -200, bombBias: -400 },
+    meter: { rinseAt: 6, rinseBias: 0, bombBias: -400 },
     margin: 0,
     vary: {
       plans: { build: 10, rush: 60, paint: 30 },

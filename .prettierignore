@@ -10,4 +10,5 @@ openspec/
 package-lock.json
 PLAN.md
 tests/core/replays/
+tests/core/runs/
 /release/

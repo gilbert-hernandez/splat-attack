@@ -134,9 +134,15 @@ New `src/core/bonus.js`, `winBonus(board, ticks, lap)`, returns `{speed, clean}`
 
 ## Risks / Trade-offs
 
-- **Tunables could push matches past 2–4 minutes, or make lap 2+ unwinnable.** → They are set during apply against `npm run sim` and the farming run. The report (`npm run sim -- --farming`) prints match length, and the proposal's 2–4 minute target is checked by eye before tagging. Starting values: overtime at 2:30, speed bonus gone by then, 2 levels per lap, 10% pace per lap.
+- **Tunables could push matches past 2–4 minutes, or make lap 2+ unwinnable.** → They are set during apply against `npm run sim` and the farming run.
+  - **Starting values:** overtime at 2:30, adding 2 gunk every 10 s and growing to 12.
+  - **What happened:** those ended matches at about 3:20, but `rival1` fell to 29% against sparring, because it was slower than sparring and never Rinsed.
+  - **Chosen with Gilbert:** overtime from 3:00, every 15 s, 1 gunk growing to 6. ROOKIE moves to the sparring pace (6/30) and Rinses once 6 gunk is pending (rinseBias 0).
+  - **Result:** every rival check and the `rival1` variety checks pass. ROOKIE wins 67% against sparring, and `rival2` beats it 79%.
+  - **Trade-off:** in the bottom pairings, matches now run about 4:20, above the plan's 2–4 minutes. The upper pairings run under 2 minutes.
 - **Every stored replay hash changes once** (the `startLevel` field, and the score now including gunk points in versus). → That is the bump to `rulesVersion` 1, and `npm run replays` is rerun once, deliberately.
 - **Verifying a long run is slow** (the planner runs every rival tick). → Only one short stored run is in `npm test`. `npm run verify` prints progress per match.
+- **Points per minute rise late in any match**, because levels count pairs and play speeds up. So "earns less per minute in overtime than before" turned out to measure the speed ramp, not stalling. With Gilbert's OK, it was replaced by two checks: the staller earns less per minute than the finisher, and overtime ends every stall before the sim's cutoff.
 - **Withholding attacks may not be the strongest farming strategy.** → The test is a floor, not a proof. If play shows another exploit, a later ticket adds a bot for it and bumps `rulesVersion`.
 - **localStorage can be cleared or blocked** (private mode). → Bests are a convenience. The run record exists on the result regardless.
 - **The existing Ladder e2e tests assume a loss repeats the rival.** → They are updated in the e2e task. `e2e/debug.spec.js` and the landscape fixture may need refreshing if the result text grows.

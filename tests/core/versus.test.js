@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { INPUT, step } from '../../src/core/engine.js';
+import { RULES } from '../../src/config/rules.js';
+import { INPUT, createState, step } from '../../src/core/engine.js';
 import { ROWS } from '../../src/core/grid.js';
 import { hashState } from '../../src/core/replay.js';
 import { nextInt } from '../../src/core/rng.js';
-import { createVersus, forceTopOut, stepVersus } from '../../src/core/versus.js';
+import { createVersus, forceTopOut, overtimeGunk, stepVersus } from '../../src/core/versus.js';
 import { parseBoard } from './fixtures.js';
 
 const SOFT = INPUT.SOFT_DROP;
@@ -143,5 +144,64 @@ describe('versus', () => {
       step(solo, i % 5 === 0 ? SOFT : 0);
     }
     expect(match.boards[0]).toEqual(solo);
+  });
+});
+
+describe('gunk points', () => {
+  it('pays for every gunk an attack makes, cancelled gunk included', () => {
+    const match = createVersus(3);
+    const board = match.boards[0];
+    primeChain(board);
+    board.pending = 3;
+    let splatPoints = 0;
+    let attack = null;
+    for (let i = 0; i < 1000 && !attack; i++) {
+      const [events] = stepVersus(match, i === 0 ? SOFT : 0);
+      for (const e of events) if (e.type === 'splat') splatPoints += e.points;
+      attack = events.find((e) => e.type === 'attack') ?? null;
+    }
+    expect(attack).toMatchObject({ gunk: 8, cancelled: 3, sent: 5 });
+    expect(board.score).toBe(splatPoints + 8 * RULES.bonus.gunkPoints);
+  });
+
+  it('pays nothing extra on a solo board', () => {
+    const state = createState(3);
+    primeChain(state);
+    let splatPoints = 0;
+    let attacked = false;
+    for (let i = 0; i < 1000 && !attacked; i++) {
+      const events = step(state, i === 0 ? SOFT : 0);
+      for (const e of events) if (e.type === 'splat') splatPoints += e.points;
+      attacked = events.some((e) => e.type === 'attack');
+    }
+    expect(attacked).toBe(true);
+    expect(state.score).toBe(splatPoints);
+  });
+});
+
+describe('overtime', () => {
+  const { startTick, everyTicks, first, step: growth, max } = RULES.overtime;
+
+  it('adds nothing before the overtime tick or between intervals', () => {
+    expect(overtimeGunk(0)).toBe(0);
+    expect(overtimeGunk(startTick - 1)).toBe(0);
+    expect(overtimeGunk(startTick + 1)).toBe(0);
+    expect(overtimeGunk(startTick + everyTicks - 1)).toBe(0);
+  });
+
+  it('grows per interval up to the most', () => {
+    expect(overtimeGunk(startTick)).toBe(first);
+    expect(overtimeGunk(startTick + everyTicks)).toBe(Math.min(max, first + growth));
+    expect(overtimeGunk(startTick + 2 * everyTicks)).toBe(Math.min(max, first + 2 * growth));
+    expect(overtimeGunk(startTick + 1000 * everyTicks)).toBe(max);
+  });
+
+  it('puts the gunk on both boards and reports it', () => {
+    const match = createVersus(5);
+    match.tick = startTick - 1;
+    const before = match.boards.map((b) => b.pending);
+    const events = stepVersus(match);
+    expect(match.boards.map((b, i) => b.pending - before[i])).toEqual([first, first]);
+    for (const list of events) expect(list).toContainEqual(expect.objectContaining({ type: 'overtime', gunk: first }));
   });
 });

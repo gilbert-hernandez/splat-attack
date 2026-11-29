@@ -5,27 +5,35 @@ import DebugKeys from '../debug/debugKeys.js';
 import { onLayout, placeText } from '../layout/manager.js';
 import TouchGestures from '../match/gestures.js';
 import MatchInput from '../match/input.js';
-import { rivalLabel, rivalNumber } from '../match/ladder.js';
+import { storeRun } from '../match/bests.js';
+import { rivalLabel } from '../match/ladder.js';
 import MatchRunner from '../match/runner.js';
 import MatchStats from '../match/stats.js';
+import { createRun, finishMatch, markEdited, nextMatch, quitRun } from '../run/run.js';
 import TouchButton from '../ui/TouchButton.js';
 import BoardView from '../view/BoardView.js';
 import MeterView from '../view/MeterView.js';
 import PendingView from '../view/PendingView.js';
 import { addSceneLabel } from './sceneLabel.js';
 
-// A match: the runner advances the engine, the view draws it. Ladder is a versus match against one of
-// the CPU rivals, climbing on wins; Endless is the player's board alone.
+// A match of a run: the runner advances the engine, the view draws it. Ladder is a versus match
+// against one of the CPU rivals, the run climbing on wins; Endless is the player's board alone. The run
+// (src/run/run.js) gives each match its seed, lap and rival, and scores it when it ends.
 export default class MatchScene extends Phaser.Scene {
   constructor() {
     super('Match');
   }
 
-  /** @param {{mode?: string, rival?: number}} [data] */
+  /** @param {{mode?: string, run?: import('../run/run.js').Run}} [data] the run to continue, or a mode to start one */
   init(data) {
-    this.mode = data?.mode === 'endless' ? 'endless' : 'ladder';
+    const run = data?.run;
+    this.mode = run?.mode ?? (data?.mode === 'endless' ? 'endless' : 'ladder');
+    /** The run this match belongs to. A finished run is never continued. */
+    this.run = run && run.end === null ? run : createRun(this.mode, this.randomSeed());
     /** The Ladder rival's number, 1 to 5. */
-    this.rival = rivalNumber(data?.rival);
+    this.rival = this.run.rival ?? 1;
+    /** The match's lap, from 1. */
+    this.lap = this.run.lap;
     this.elapsedMs = 0;
     this.pauseOpen = false;
     this.finished = false;
@@ -63,7 +71,7 @@ export default class MatchScene extends Phaser.Scene {
     });
     this.makeButtons();
     this.debug = DEBUG.enabled ? new DebugKeys(this) : null;
-    this.begin(this.randomSeed());
+    this.startMatch();
     this.listen();
     onLayout(this, (layout, rotated) => this.place(layout, rotated));
     addSceneLabel(this);
@@ -134,7 +142,7 @@ export default class MatchScene extends Phaser.Scene {
     if (this.rivalText) {
       const { x, y, width, height, size, format } = match.ladder.rivalLabel;
       this.rivalFormat = format;
-      this.rivalText.setText(rivalLabel(this.rival, format));
+      this.rivalText.setText(rivalLabel(this.rival, format, this.lap));
       placeText(this.rivalText, { x: x + width / 2, y: y + height / 2, size });
     }
     this.pending?.[0].place(match.ladder.pendingPlayer);
@@ -222,19 +230,37 @@ export default class MatchScene extends Phaser.Scene {
     return crypto.getRandomValues(new Uint32Array(1))[0];
   }
 
-  /** Starts a match on this seed, replacing any match in progress. */
-  begin(seed) {
+  /** Starts the run's next match. */
+  startMatch() {
+    const setup = nextMatch(this.run);
+    this.begin(setup.seed, setup);
+  }
+
+  /**
+   * Starts a match on this seed, replacing any match in progress. Without the run's setup (tests and
+   * debug tools pick their own seed), the run can no longer be recorded.
+   * @param {number} seed
+   * @param {import('../run/run.js').MatchSetup} [setup]
+   */
+  begin(seed, setup = undefined) {
+    if (!setup) markEdited(this.run);
+    /** This match's place in the run. */
+    this.setup = { ...(setup ?? nextMatch(this.run)), seed };
+    this.rival = this.setup.rival ?? 1;
+    this.lap = this.setup.lap;
+    if (DEBUG.enabled) this.registry.set('run', this.run);
     this.releaseInput();
     this.debug?.reset();
     this.stats = new MatchStats();
     this.overTicks = 0;
     this.gameOverText.setVisible(false);
-    this.rivalText?.setText(rivalLabel(this.rival, this.rivalFormat));
+    this.rivalText?.setText(rivalLabel(this.rival, this.rivalFormat, this.lap));
     /** The CPU rival playing the rival's board, or null in Endless. */
-    this.rivalBot = this.rivalView ? createRival(`rival${this.rival}`, seed) : null;
+    this.rivalBot = this.rivalView ? createRival(`rival${this.rival}`, seed, { lap: this.lap }) : null;
     const bot = this.rivalBot;
     this.runner = new MatchRunner({
       seed,
+      startLevel: this.setup.startLevel,
       // While the choice is open, gestures pass soft drop only.
       readInput: () => {
         const moves = !this.keys.choice.open;
@@ -305,11 +331,42 @@ export default class MatchScene extends Phaser.Scene {
     this.scene.resume();
   }
 
+  /** Scores the match into the run and shows the result; a run that ended is saved. */
   finish() {
     if (this.finished) return;
     this.finished = true;
     this.scene.stop('UI');
-    const { state, outcome } = this.runner;
-    this.scene.start('Result', { mode: this.mode, rival: this.rival, stats: this.stats.summary(state, outcome) });
+    const { state, outcome, playerReplay } = this.runner;
+    if (!playerReplay) markEdited(this.run);
+    const entry = finishMatch(this.run, {
+      board: state,
+      outcome,
+      ticks: this.runner.ticks,
+      inputs: playerReplay?.inputs ?? [],
+      longestChain: this.stats.longestChain,
+      gunk: this.stats.gunkSent,
+    });
+    const saved = this.run.end === null ? null : this.saveRun();
+    this.scene.start('Result', {
+      run: this.run,
+      entry,
+      saved,
+      stats: this.stats.summary(state, outcome),
+    });
+  }
+
+  /** Ends the run here (Pause → title): the match in progress adds nothing. The run is still saved. */
+  quit() {
+    if (this.finished) return;
+    this.finished = true;
+    quitRun(this.run);
+    this.saveRun();
+  }
+
+  /** Records the finished run, keeps it as the last record and compares it with the best. */
+  saveRun() {
+    const { record, ...saved } = storeRun(this.run, __APP_VERSION__);
+    if (DEBUG.enabled) this.registry.set('lastRun', record);
+    return saved;
   }
 }

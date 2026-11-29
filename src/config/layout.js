@@ -34,7 +34,7 @@ export const LAYOUT = {
     result: {
       panel: { x: 480, y: 270, key: 'ui_result_panel' },
       heading: { x: 480, y: 150, size: 36 },
-      mode: { x: 480, y: 188, size: 18 },
+      mode: { x: 480, y: 188, size: 18, format: 'long' },
       score: { x: 480, y: 222, size: 28 },
       stats: { x: 480, y: 248, spacing: 20, size: 16 },
       again: { x: 390, y: 372, size: 18 },
@@ -103,7 +103,7 @@ export const LAYOUT = {
           meterPlayer: { x: 148, y: 500, width: 200, height: 16 },
           meterRival: { x: 612, y: 500, width: 200, height: 16 },
           choice: { x: 248, y: 140 },
-          rivalLabel: { x: 592, y: 36, width: 240, height: 24, size: 21, format: 'long' },
+          rivalLabel: { x: 572, y: 36, width: 280, height: 24, size: 19, format: 'long' },
         },
       },
     },
@@ -138,7 +138,7 @@ export const LAYOUT = {
     result: {
       panel: { x: 180, y: 320, key: 'ui_result_panel_portrait' },
       heading: { x: 180, y: 160, size: 36 },
-      mode: { x: 180, y: 200, size: 18 },
+      mode: { x: 180, y: 200, size: 18, format: 'short' },
       score: { x: 180, y: 240, size: 28 },
       stats: { x: 180, y: 276, spacing: 24, size: 16 },
       again: { x: 180, y: 420, size: 18 },

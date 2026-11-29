@@ -4,6 +4,7 @@ import { Worker } from 'node:worker_threads';
 import { RIVALS } from '../src/config/rivals.js';
 import { CLOCK } from '../src/config/input.js';
 import { SIM } from './simConfig.js';
+import { farmingJobsFor } from './simFarming.js';
 import { BUCKET_MS, OPENING } from './simMatch.js';
 
 /**
@@ -13,6 +14,7 @@ import { BUCKET_MS, OPENING } from './simMatch.js';
  * @property {number} seed the first seed
  * @property {boolean} quick
  * @property {boolean} variety the variety run instead of the neighbor pairings
+ * @property {boolean} farming the farming run instead of the neighbor pairings
  * @property {number} workers
  * @property {number} maxTicks
  * @property {{a: string, b: string}[]} [pairings] instead of the neighbor pairings (tests only)
@@ -31,10 +33,12 @@ export function parseArgs(args) {
     if (next === undefined || next.startsWith('--')) throw new Error(`${name} needs a value`);
     return next;
   };
-  const known = new Set(['--matches', '--rivals', '--seed', '--workers', '--quick', '--variety']);
+  const known = new Set(['--matches', '--rivals', '--seed', '--workers', '--quick', '--variety', '--farming']);
   for (const arg of args) if (arg.startsWith('--') && !known.has(arg)) throw new Error(`Unknown option: ${arg}`);
   const quick = args.includes('--quick');
   const variety = args.includes('--variety');
+  const farming = args.includes('--farming');
+  if (variety && farming) throw new Error('--variety and --farming are separate runs');
   const count = (name, fallback, min = 1) => {
     const raw = value(name);
     if (raw === undefined) return fallback;
@@ -47,14 +51,22 @@ export function parseArgs(args) {
   const rivals = listed === undefined ? all : listed.split(',').map(Number);
   for (const n of rivals) if (!all.includes(n)) throw new Error(`--rivals: no rival ${n}`);
   return {
-    matches: count('--matches', variety ? SIM.variety.matches : quick ? SIM.quickMatches : SIM.matches),
+    matches: count('--matches', matchesFor(variety, farming, quick)),
     rivals: [...new Set(rivals)].sort((a, b) => a - b),
     seed: count('--seed', SIM.firstSeed, 0),
     quick,
     variety,
+    farming,
     workers: count('--workers', Math.min(SIM.maxWorkers, availableParallelism())),
     maxTicks: SIM.maxTicks,
   };
+}
+
+/** The default match count for a run. */
+function matchesFor(variety, farming, quick) {
+  if (variety) return SIM.variety.matches;
+  if (farming) return quick ? SIM.farming.quickMatches : SIM.farming.matches;
+  return quick ? SIM.quickMatches : SIM.matches;
 }
 
 /**
@@ -95,6 +107,7 @@ export function varietyJobsFor(options) {
 /** Every match to play, in a fixed order: by pairing, then seed. Sides alternate by seed. */
 export function jobsFor(options) {
   if (options.variety) return varietyJobsFor(options);
+  if (options.farming) return farmingJobsFor(options);
   // Tests may pass their own pairings; the CLI always pairs neighbors.
   return (options.pairings ?? pairingsFor(options.rivals)).flatMap(({ a, b }, pairing) =>
     Array.from({ length: options.matches }, (_, i) => ({ pairing, a, b, seed: options.seed + i, side: i % 2 })),
@@ -124,6 +137,7 @@ export async function runSim(options) {
     ),
   );
   const records = results.flat();
+  if (options.farming) return records.sort((x, y) => x.seed - y.seed || x.role.localeCompare(y.role));
   if (options.variety) {
     return records.sort((x, y) => x.rival - y.rival || Number(x.plain) - Number(y.plain) || x.botSeed - y.botSeed);
   }

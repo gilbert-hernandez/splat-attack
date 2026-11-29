@@ -88,11 +88,15 @@ A rival's planning, including reading the player's board to adapt, SHALL be spli
 - **THEN** the rival places it at the best move found so far, and the match continues normally
 
 ### Requirement: Rival pace
-A rival SHALL move or rotate at most once per its profile's action interval, and SHALL soft-drop only once the pair is in place and its profile's drop delay has passed. A meter fire SHALL count as an action.
+A rival SHALL move or rotate at most once per its action interval, and SHALL soft-drop only once the pair is in place and its drop delay has passed. A meter fire SHALL count as an action. The action interval and drop delay SHALL be its profile's in lap 1, shortened in later laps by the Ladder's per-lap percent, never below the configured floors.
 
 #### Scenario: Paced
 - **WHEN** a rival plays a pair
 - **THEN** its moves and rotations are at least its action interval apart, and it soft-drops only after its drop delay with the pair in place
+
+#### Scenario: Paced faster in later laps
+- **WHEN** a rival plays a pair in lap 2
+- **THEN** its action interval and drop delay are the lap 2 values, shorter than its profile's and not below the floors
 
 ### Requirement: Rising strength
 Rivals SHALL get stronger from `rival1` to `rival5`, as the rival sim's pass checks define.
@@ -100,25 +104,6 @@ Rivals SHALL get stronger from `rival1` to `rival5`, as the rival sim's pass che
 #### Scenario: Neighbor beats neighbor
 - **WHEN** `npm run sim` runs with its default match count
 - **THEN** every pass check holds
-
-### Requirement: Ladder rival climb
-Choosing Ladder SHALL start against `rival1`. After a win, the next Ladder match SHALL be against the next rival, and after `rival5` against `rival1` again. After a loss or draw, the next match SHALL be against the same rival. Returning to the title SHALL reset the climb to `rival1`. The rival's board SHALL be played by that rival.
-
-#### Scenario: Win moves up
-- **WHEN** the player wins a Ladder match against `rival2` and plays again
-- **THEN** the next match is against `rival3`
-
-#### Scenario: Wrap around
-- **WHEN** the player beats `rival5` and plays again
-- **THEN** the next match is against `rival1`
-
-#### Scenario: Loss repeats
-- **WHEN** the player loses against `rival3` and plays again
-- **THEN** the next match is against `rival3`
-
-#### Scenario: Back to the title
-- **WHEN** the player returns to the title from a result or from Pause and chooses Ladder
-- **THEN** the match is against `rival1`
 
 ### Requirement: Rival label
 During a Ladder match, a label next to the rival's board SHALL show the rival's number and style name, in portrait and landscape and in both input modes.

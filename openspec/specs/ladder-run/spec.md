@@ -88,15 +88,15 @@ Once a Ladder match reaches the configured overtime tick, gunk SHALL be added to
 - **THEN** each interval adds more gunk than the first did, up to the most
 
 ### Requirement: Ladder result
-After a Ladder win, the result SHALL show the lap and rival beaten, the match points, the gunk points, the speed and clean bonus, and the run score so far, and playing again SHALL start the next match of the run. When a run ends, the result SHALL show RUN OVER, the lap and rival reached, the run score and the personal best. Playing again SHALL then start a new run. The match's rival label SHALL include the lap.
+After a Ladder win, the result SHALL show the lap and rival beaten, the match's breakdown (match points, gunk points, speed and clean bonus) and total, the run score so far, and the next rival with its lap, and its main action SHALL read NEXT RIVAL and start the next match of the run. When a run ends, the result SHALL show RUN OVER, the run's breakdown summed over its matches, the rivals beaten, the lap and rival reached, the run score and the personal best. Its main action SHALL then read PLAY AGAIN and start a new run. The match's rival label SHALL include the lap.
 
 #### Scenario: Between matches
 - **WHEN** the player wins a Ladder match
-- **THEN** the result shows that match's breakdown and the run score so far, and playing again starts the next rival
+- **THEN** the result shows that match's breakdown, the run score so far and the next rival, and NEXT RIVAL starts that rival
 
 #### Scenario: Run over
 - **WHEN** the player loses
-- **THEN** the result shows RUN OVER, the lap and rival reached, the final run score and the best
+- **THEN** the result shows RUN OVER, the run's breakdown, the rivals beaten, the lap and rival reached, the final run score and the best
 
 ### Requirement: No farming
 Stalling SHALL score worse than playing to win. A stalling bot that never sends gunk SHALL score less, on average over a fixed set of seeds against `rival1`, than a finishing bot of the same profile scores over its first two Ladder matches. The stalling bot SHALL also earn fewer points per minute played than the finishing bot, and overtime SHALL end every stalled match before the sim's cutoff.

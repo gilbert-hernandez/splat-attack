@@ -20,25 +20,32 @@ export const LAYOUT = {
       hint: { x: 480, y: 460, size: 14 },
       version: { x: 8, bottom: 8, size: 14 },
     },
+    // Each mode's best sits under its button.
     modeSelect: {
-      heading: { x: 480, y: 140, size: 36 },
-      ladder: { x: 480, y: 240, size: 18 },
+      heading: { x: 480, y: 130, size: 36 },
+      ladder: { x: 480, y: 220, size: 18 },
+      ladderBest: { x: 480, y: 260, size: 16 },
       endless: { x: 480, y: 310, size: 18 },
-      back: { x: 480, y: 420, size: 18 },
+      endlessBest: { x: 480, y: 350, size: 16 },
+      back: { x: 480, y: 430, size: 18 },
     },
     pause: {
       heading: { x: 480, y: 160, size: 40 },
       resume: { x: 480, y: 260, size: 18 },
       quit: { x: 480, y: 330, size: 18 },
     },
+    // The result: heading, mode and rival, the total, then the best (or the next rival). Below, rows
+    // of a label at `labelX` and a value ending at `valueX`: the breakdown on the left, stats on the right.
     result: {
-      panel: { x: 480, y: 270, key: 'ui_result_panel' },
-      heading: { x: 480, y: 150, size: 36 },
-      mode: { x: 480, y: 188, size: 18, format: 'long' },
-      score: { x: 480, y: 222, size: 28 },
-      stats: { x: 480, y: 248, spacing: 20, size: 16 },
-      again: { x: 390, y: 372, size: 18 },
-      title: { x: 570, y: 372, size: 18 },
+      panel: { x: 480, y: 270, key: 'ui_result_panel', width: 720, height: 500 },
+      heading: { x: 480, y: 64, size: 36 },
+      mode: { x: 480, y: 104, size: 18, format: 'long' },
+      score: { x: 480, y: 142, size: 28 },
+      note: { x: 480, y: 178, size: 18 },
+      breakdown: { labelX: 140, valueX: 450, y: 220, spacing: 24, size: 16 },
+      stats: { labelX: 510, valueX: 820, y: 220, spacing: 24, size: 16 },
+      again: { x: 390, y: 450, size: 18 },
+      title: { x: 570, y: 450, size: 18 },
     },
     match: {
       ladder: {
@@ -80,18 +87,38 @@ export const LAYOUT = {
         hint: { size: 21, wrap: 720 },
         version: { size: 21 },
       },
-      modeSelect: { ladder: { size: 21 }, endless: { size: 21 }, back: { size: 21 } },
+      modeSelect: {
+        ladder: { size: 21 },
+        ladderBest: { size: 21 },
+        endless: { size: 21 },
+        endlessBest: { size: 21 },
+        back: { size: 21 },
+      },
       pause: { resume: { size: 21 }, quit: { size: 21 } },
       result: {
         mode: { size: 21 },
-        stats: { y: 244, spacing: 24, size: 21 },
-        again: { y: 390, size: 21 },
-        title: { y: 390, size: 21 },
+        note: { size: 21 },
+        breakdown: { spacing: 26, size: 21 },
+        stats: { spacing: 26, size: 21 },
+        again: { y: 460, size: 21 },
+        title: { y: 460, size: 21 },
       },
+      // Between the moved-in boards there's only a narrow column, so the longer readouts stack.
       ui: {
-        mode: { size: 21 },
-        score: { size: 21 },
-        level: { size: 21 },
+        ladder: {
+          panel: { x: 136, y: 4, width: 224, height: 56 },
+          score: { x: 136, y: 8, width: 224, height: 48, size: 36 },
+          mode: { x: 448, y: 100, width: 136, height: 24, size: 21 },
+          level: { x: 448, y: 132, width: 136, height: 24, size: 21 },
+          match: { x: 448, y: 172, width: 136, height: 52, size: 21, stack: true },
+          best: { x: 448, y: 236, width: 136, height: 52, size: 21, stack: true },
+          chain: { x: 136, y: 180, width: 224, height: 40, size: 28 },
+        },
+        endless: {
+          mode: { size: 21 },
+          level: { size: 21 },
+          best: { size: 21 },
+        },
       },
       match: {
         ladder: {
@@ -107,10 +134,27 @@ export const LAYOUT = {
         },
       },
     },
+    // The HUD: score on its panel above the player's board, the rest in a column beside it (between
+    // the boards in Ladder). Each is a box; `align` places the text in it, `stack` puts the label
+    // above the value. `chain` is the chain readout, over the player's board.
     ui: {
-      mode: { x: 480, y: 20, size: 20 },
-      score: { x: 480, y: 46, size: 20 },
-      level: { x: 480, y: 72, size: 20 },
+      ladder: {
+        panel: { x: 64, y: 4, width: 224, height: 56 },
+        score: { x: 64, y: 8, width: 224, height: 48, size: 36 },
+        mode: { x: 384, y: 100, width: 264, height: 24, size: 20 },
+        match: { x: 384, y: 140, width: 264, height: 24, size: 18 },
+        level: { x: 384, y: 172, width: 264, height: 24, size: 18 },
+        best: { x: 384, y: 204, width: 264, height: 24, size: 18 },
+        chain: { x: 64, y: 180, width: 224, height: 40, size: 28 },
+      },
+      endless: {
+        panel: { x: 368, y: 4, width: 224, height: 56 },
+        score: { x: 368, y: 8, width: 224, height: 48, size: 36 },
+        mode: { x: 120, y: 100, width: 220, height: 24, size: 20 },
+        level: { x: 120, y: 140, width: 220, height: 24, size: 18 },
+        best: { x: 120, y: 172, width: 220, height: 24, size: 18 },
+        chain: { x: 368, y: 180, width: 224, height: 40, size: 28 },
+      },
     },
   },
 
@@ -125,24 +169,29 @@ export const LAYOUT = {
       version: { x: 8, bottom: 8, size: 14 },
     },
     modeSelect: {
-      heading: { x: 180, y: 160, size: 36 },
-      ladder: { x: 180, y: 270, size: 18 },
-      endless: { x: 180, y: 340, size: 18 },
-      back: { x: 180, y: 450, size: 18 },
+      heading: { x: 180, y: 150, size: 36 },
+      ladder: { x: 180, y: 250, size: 18 },
+      ladderBest: { x: 180, y: 290, size: 16 },
+      endless: { x: 180, y: 350, size: 18 },
+      endlessBest: { x: 180, y: 390, size: 16 },
+      back: { x: 180, y: 470, size: 18 },
     },
     pause: {
       heading: { x: 180, y: 210, size: 40 },
       resume: { x: 180, y: 310, size: 18 },
       quit: { x: 180, y: 380, size: 18 },
     },
+    // One column: the stats follow the breakdown (`follow`), half a row below it.
     result: {
-      panel: { x: 180, y: 320, key: 'ui_result_panel_portrait' },
-      heading: { x: 180, y: 160, size: 36 },
-      mode: { x: 180, y: 200, size: 18, format: 'short' },
-      score: { x: 180, y: 240, size: 28 },
-      stats: { x: 180, y: 276, spacing: 24, size: 16 },
-      again: { x: 180, y: 420, size: 18 },
-      title: { x: 180, y: 480, size: 18 },
+      panel: { x: 180, y: 320, key: 'ui_result_panel_portrait', width: 344, height: 624 },
+      heading: { x: 180, y: 40, size: 32 },
+      mode: { x: 180, y: 76, size: 14, format: 'short' },
+      score: { x: 180, y: 108, size: 28 },
+      note: { x: 180, y: 140, size: 14 },
+      breakdown: { labelX: 24, valueX: 336, y: 172, spacing: 22, size: 14 },
+      stats: { labelX: 24, valueX: 336, follow: true, spacing: 22, size: 14 },
+      again: { x: 180, y: 486, size: 18 },
+      title: { x: 180, y: 556, size: 18 },
     },
     match: {
       ladder: {
@@ -181,10 +230,25 @@ export const LAYOUT = {
         cw: { x: 248, y: 520, width: 104, height: 104 },
       },
     },
+    // The HUD fills its area in three rows: mode and best, the score, then match points and level.
     ui: {
-      mode: { x: 180, y: 10, size: 14 },
-      score: { x: 180, y: 28, size: 20 },
-      level: { x: 180, y: 46, size: 14 },
+      ladder: {
+        panel: { x: 56, y: 0, width: 248, height: 56 },
+        mode: { x: 60, y: 2, width: 108, height: 16, size: 14, align: 'left' },
+        best: { x: 168, y: 2, width: 132, height: 16, size: 14, align: 'right' },
+        score: { x: 56, y: 18, width: 248, height: 24, size: 24 },
+        match: { x: 60, y: 42, width: 128, height: 14, size: 14, align: 'left' },
+        level: { x: 188, y: 42, width: 112, height: 14, size: 14, align: 'right' },
+        chain: { x: 8, y: 164, width: 224, height: 36, size: 24 },
+      },
+      endless: {
+        panel: { x: 56, y: 0, width: 248, height: 56 },
+        mode: { x: 60, y: 2, width: 108, height: 16, size: 14, align: 'left' },
+        best: { x: 168, y: 2, width: 132, height: 16, size: 14, align: 'right' },
+        score: { x: 56, y: 18, width: 248, height: 24, size: 24 },
+        level: { x: 188, y: 42, width: 112, height: 14, size: 14, align: 'right' },
+        chain: { x: 32, y: 164, width: 224, height: 36, size: 24 },
+      },
     },
   },
 };

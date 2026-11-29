@@ -25,14 +25,9 @@ async function endMatch(page, code) {
   await page.waitForFunction(() => /** @type {any} */ (window.__GAME__.scene.getScene('Result')).ready);
 }
 
-/** The result's mode line. */
+/** The result's line naming the outcome, lap and rival. */
 const resultMode = (page) =>
-  page.evaluate(() => {
-    const texts = /** @type {any} */ (window.__GAME__.scene.getScene('Result')).children.list.filter(
-      (c) => c.type === 'Text',
-    );
-    return texts.map((t) => t.text).find((t) => t.startsWith('LADDER'));
-  });
+  page.evaluate(() => /** @type {any} */ (window.__GAME__.scene.getScene('Result')).modeText.text);
 
 async function playAgain(page) {
   await page.keyboard.press('Enter');
@@ -50,7 +45,7 @@ test('Ladder climbs the rivals on wins, restarts after a loss, wraps into lap 2,
   expect(await rival(page)).toMatchObject({ number: 1, bot: 'rival1', label: 'L1 · RIVAL 1 · ROOKIE' });
 
   await endMatch(page, 'KeyW');
-  expect(await resultMode(page)).toBe('LADDER · L1 · RIVAL 1 · ROOKIE');
+  expect(await resultMode(page)).toBe('WIN · L1 · RIVAL 1 · ROOKIE');
   await playAgain(page);
   expect(await rival(page)).toMatchObject({ number: 2, bot: 'rival2', label: 'L1 · RIVAL 2 · RUSHER' });
 

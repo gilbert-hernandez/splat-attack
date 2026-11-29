@@ -192,3 +192,20 @@ export function runStats(run) {
     ticks: matches.reduce((sum, m) => sum + m.ticks, 0),
   };
 }
+
+/**
+ * Where a run's score came from, summed over its finished matches. The parts add up to `total`,
+ * which is the run score.
+ * @param {{matches: RunMatch[]}} run a run, or a run record
+ */
+export function runBreakdown({ matches }) {
+  const sum = { points: 0, gunkPoints: 0, speed: 0, clean: 0, total: 0 };
+  for (const match of matches) {
+    sum.points += match.points;
+    sum.gunkPoints += match.gunkPoints;
+    sum.speed += match.bonus.speed;
+    sum.clean += match.bonus.clean;
+  }
+  sum.total = sum.points + sum.gunkPoints + sum.speed + sum.clean;
+  return sum;
+}

@@ -4,6 +4,26 @@ All notable changes to Splat Attack. The format follows [Keep a Changelog](https
 
 Versioning is [SemVer](https://semver.org/) 0.x. Each Dev ticket bumps the patch, and the last ticket of a milestone bumps the minor (M1 = 0.1.0, M2 = 0.2.0, M3 = 0.3.0). Ticket numbers (SA-n) refer to the Splat Attack project in Vikunja.
 
+## [0.2.0] - 2026-11-28
+
+M2 Versus is complete: Ladder runs against five CPU rivals, gunk, the meter, run records and bests, playable by keyboard or touch alone in portrait and landscape.
+
+### Added
+
+- **Match HUD** (SA-13): the score is the biggest text on screen, on the score panel above your board. In Ladder it is the run score live (finished matches plus this one), with this match's points smaller beside it. Mode, level and your best for the mode sit in the column next to your board (between the boards in Ladder). In portrait the HUD fills its area in three rows.
+- **Chain readout** (SA-13): CHAIN ×n shows over your board from a chain's second step, follows each step, and stays one second after the chain ends. It counts ticks, so pausing freezes it.
+- **Mode select bests** (SA-13): each mode shows its best under its button, or NO BEST YET.
+- **NEXT RIVAL** (SA-13): after a Ladder win the result names the next rival (NEW LAP! when beating `rival5` starts the next lap), and its main button reads NEXT RIVAL. Once a run ends it reads PLAY AGAIN.
+- **Browser tests** (SA-13): HUD values and the chain readout, Pause hiding the boards (by Esc, button and rotation), the result rows, mode select bests, a clean restart over three runs and a quit (listener, display-object and scene counts must not grow), and the Ladder loop by touch alone in both orientations.
+
+### Changed
+
+- **Result** (SA-13): rows of a label and a value, in two columns in landscape and one in portrait. A breakdown of splats, gunk, speed bonus and clean bonus adds up exactly to the total shown: the match after a Ladder win, the whole run when it ends. Stats show level, pairs, longest chain, gunk sent and time, plus rivals beaten and the lap and rival reached when a Ladder run ends. Endless results read GAME OVER.
+- **Pause** (SA-13): the backdrop is opaque and both boards, the next pairs, the ghost, the Bomb target and the chain readout are hidden, so pausing can't be used to plan. Resuming shows them as they were.
+- **Scores** (SA-13): every score is written with commas (12,340).
+
+No rules change: `rulesVersion` stays 1, and stored replays and run records are unchanged.
+
 ## [0.1.11] - 2026-11-28
 
 ### Added

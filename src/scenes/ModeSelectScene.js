@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { FLOW } from '../config/index.js';
 import { onLayout, placeText } from '../layout/manager.js';
+import { loadBest } from '../match/bests.js';
+import { formatScore } from '../match/stats.js';
 import Button from '../ui/Button.js';
 import { addSceneLabel } from './sceneLabel.js';
 
@@ -18,10 +20,21 @@ export default class ModeSelectScene extends Phaser.Scene {
     this.ladderButton = new Button(this, FLOW.modes.ladder, pick('ladder'));
     this.endlessButton = new Button(this, FLOW.modes.endless, pick('endless'));
     this.backButton = new Button(this, 'BACK', () => this.scene.start('Title'));
+    // Each mode's best under the current rules version, read each time the screen opens.
+    const style = { fontFamily: FLOW.fontFamily, fontSize: '16px', color: FLOW.mutedColor };
+    const bestText = (mode) => {
+      const best = loadBest(mode);
+      const text = best ? FLOW.modeBest.best.replace('{score}', formatScore(best.score)) : FLOW.modeBest.none;
+      return this.add.text(0, 0, text, style).setOrigin(0.5);
+    };
+    this.ladderBest = bestText('ladder');
+    this.endlessBest = bestText('endless');
     onLayout(this, ({ modeSelect }) => {
       placeText(heading, modeSelect.heading);
       this.ladderButton.place(modeSelect.ladder);
+      placeText(this.ladderBest, modeSelect.ladderBest);
       this.endlessButton.place(modeSelect.endless);
+      placeText(this.endlessBest, modeSelect.endlessBest);
       this.backButton.place(modeSelect.back);
     });
     addSceneLabel(this);

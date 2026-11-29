@@ -37,14 +37,14 @@ test('production has no hook, no debug keys, and the plain version label', async
       await page.waitForTimeout(100);
       return texts();
     })
-    .toContain('SCORE 0');
+    .toContain('LEVEL 1');
 
-  // No debug key acts: R would have opened Result by now in dev. Esc still opening Pause proves the key input works.
+  // No debug key acts: R would have ended the match and opened the result by now in dev. Esc still opening Pause proves the key input works.
   for (const key of ['1', '2', 'b', 'f', 'p', '.', 'r']) await page.keyboard.press(key);
   await page.waitForTimeout(2500);
-  expect((await texts()).filter((t) => /RESULT|twice/.test(t))).toEqual([]);
+  expect((await texts()).filter((t) => /GAME OVER|twice/.test(t))).toEqual([]);
   await page.keyboard.press('Escape');
   await expect.poll(texts).toContain('PAUSED');
-  expect(await texts()).not.toContain('RESULT');
+  expect(await texts()).not.toContain('GAME OVER');
   expect(problems.filter((p) => !/GPU stall|GL Driver/.test(p))).toEqual([]);
 });

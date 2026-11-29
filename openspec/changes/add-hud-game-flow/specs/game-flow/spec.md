@@ -25,7 +25,7 @@ Every score shown in the HUD, the result and mode select SHALL group its digits 
 - **THEN** it reads 1,234,567
 
 ### Requirement: Pause hides the boards
-While Pause is open, the player's and rival's boards, the next pairs, the ghost, the Bomb target and the meter choice SHALL be hidden, and the pause backdrop SHALL be opaque. On resume they SHALL show again exactly as they were. This SHALL hold however Pause opened: the key, the button, rotating or losing focus.
+While Pause is open, the player's and rival's boards, the next pairs, the ghost, the Bomb target and the meter choice SHALL be hidden, and the pause backdrop SHALL be opaque. On resume the boards, next pairs and ghost SHALL show again exactly as they were; the meter choice stays closed, since pausing closes it. This SHALL hold however Pause opened: the key, the button, rotating or losing focus.
 
 #### Scenario: Paused
 - **WHEN** the player opens Pause mid-match

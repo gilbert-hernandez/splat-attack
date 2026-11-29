@@ -50,3 +50,13 @@ export function formatTime(ticks) {
   const seconds = Math.floor(ticks / CLOCK.ticksPerSecond);
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
+
+/**
+ * A score with its digits grouped in threes by commas: 12,340. Written by hand, so every locale (and
+ * Node) shows the same text.
+ * @param {number} score
+ */
+export function formatScore(score) {
+  const sign = score < 0 ? '-' : '';
+  return sign + String(Math.abs(Math.trunc(score))).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}

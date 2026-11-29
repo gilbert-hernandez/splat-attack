@@ -9,16 +9,18 @@
     "Text version 8,532 14px origin 0,1 depth 0"
   ],
   "ModeSelect": [
-    "Container  480,240 0x0 origin 0.5,0.5 depth 0",
+    "Container  480,220 0x0 origin 0.5,0.5 depth 0",
     "Container  480,310 0x0 origin 0.5,0.5 depth 0",
-    "Container  480,420 0x0 origin 0.5,0.5 depth 0",
+    "Container  480,430 0x0 origin 0.5,0.5 depth 0",
     "Container>Sprite ui_button 0,0 160x48 origin 0.5,0.5 depth 0",
     "Container>Sprite ui_button 0,0 160x48 origin 0.5,0.5 depth 0",
     "Container>Sprite ui_button 0,0 160x48 origin 0.5,0.5 depth 0",
     "Container>Text BACK 0,0 18px origin 0.5,0.5 depth 0",
     "Container>Text ENDLESS 0,0 18px origin 0.5,0.5 depth 0",
     "Container>Text LADDER 0,0 18px origin 0.5,0.5 depth 0",
-    "Text CHOOSE A MODE 480,140 36px origin 0.5,0.5 depth 0",
+    "Text CHOOSE A MODE 480,130 36px origin 0.5,0.5 depth 0",
+    "Text NO BEST YET 480,260 16px origin 0.5,0.5 depth 0",
+    "Text NO BEST YET 480,350 16px origin 0.5,0.5 depth 0",
     "Text [ModeSelect] 4,4 12px origin 0,0 depth 10000"
   ],
   "Match ladder": [
@@ -67,15 +69,19 @@
     "Sprite depth 1 hidden",
     "Sprite depth 4 hidden",
     "Sprite depth 4 hidden",
+    "Text  176,200 28px origin 0.5,0.5 depth 60 hidden",
     "Text 1-5 twice: next pair · B board · P freeze · . step · F fast · G/H gunk you/rival · M/N meter you/rival · V rival · W win · R end 480,528 12px origin 0.5,0.5 depth 0",
     "Text GAME 176,270 48px origin 0.5,0.5 depth 100 hidden",
     "Text L1 · RIVAL 1 · ROOKIE 784,48 16px origin 0.5,0.5 depth 0",
     "Text [Match] 4,4 12px origin 0,0 depth 10000"
   ],
   "UI ladder": [
-    "Text LADDER 480,20 20px origin 0.5,0.5 depth 0",
-    "Text LEVEL 1 480,72 20px origin 0.5,0.5 depth 0",
-    "Text SCORE 0 480,46 20px origin 0.5,0.5 depth 0",
+    "Image ui_score_panel 64,4 224.00000000000003x56 origin 0,0 depth 0",
+    "Text 0 176,32 36px origin 0.5,0.5 depth 0",
+    "Text BEST – 516,216 18px origin 0.5,0.5 depth 0",
+    "Text LADDER 516,112 20px origin 0.5,0.5 depth 0",
+    "Text LEVEL 1 516,184 18px origin 0.5,0.5 depth 0",
+    "Text MATCH 0 516,152 18px origin 0.5,0.5 depth 0",
     "Text [UI] 4,20 12px origin 0,0 depth 10000"
   ],
   "Pause": [
@@ -124,14 +130,17 @@
     "Sprite blob_green_idle 624,148 32x32 origin 0,0 depth 6",
     "Sprite blob_green_idle 624,220 32x32 origin 0,0 depth 6",
     "Sprite blob_yellow_idle 624,116 32x32 origin 0,0 depth 6",
+    "Text  480,200 28px origin 0.5,0.5 depth 60 hidden",
     "Text 1-5 twice: next pair · B board · P freeze · . step · F fast · G/H gunk you/rival · M/N meter you/rival · V rival · W win · R end 480,528 12px origin 0.5,0.5 depth 0",
     "Text GAME 480,270 48px origin 0.5,0.5 depth 100 hidden",
     "Text [Match] 4,4 12px origin 0,0 depth 10000"
   ],
   "UI endless": [
-    "Text ENDLESS 480,20 20px origin 0.5,0.5 depth 0",
-    "Text LEVEL 1 480,72 20px origin 0.5,0.5 depth 0",
-    "Text SCORE 0 480,46 20px origin 0.5,0.5 depth 0",
+    "Image ui_score_panel 368,4 224.00000000000003x56 origin 0,0 depth 0",
+    "Text 0 480,32 36px origin 0.5,0.5 depth 0",
+    "Text BEST – 230,184 18px origin 0.5,0.5 depth 0",
+    "Text ENDLESS 230,112 20px origin 0.5,0.5 depth 0",
+    "Text LEVEL 1 230,152 18px origin 0.5,0.5 depth 0",
     "Text [UI] 4,20 12px origin 0,0 depth 10000"
   ],
   "Match over": [
@@ -182,24 +191,33 @@
     "Sprite depth 1 hidden",
     "Sprite depth 4 hidden",
     "Sprite depth 4 hidden",
+    "Text  480,200 28px origin 0.5,0.5 depth 60 hidden",
     "Text 1-5 twice: next pair · B board · P freeze · . step · F fast · G/H gunk you/rival · M/N meter you/rival · V rival · W win · R end 480,528 12px origin 0.5,0.5 depth 0",
     "Text GAME 480,270 48px origin 0.5,0.5 depth 100",
     "Text [Match] 4,4 12px origin 0,0 depth 10000"
   ],
   "Result": [
-    "Container  390,372 0x0 origin 0.5,0.5 depth 0",
-    "Container  570,372 0x0 origin 0.5,0.5 depth 0",
+    "Container  390,450 0x0 origin 0.5,0.5 depth 0",
+    "Container  570,450 0x0 origin 0.5,0.5 depth 0",
     "Container>Sprite ui_button 0,0 160x48 origin 0.5,0.5 depth 0",
     "Container>Sprite ui_button 0,0 160x48 origin 0.5,0.5 depth 0",
     "Container>Text PLAY AGAIN 0,0 18px origin 0.5,0.5 depth 0",
     "Container>Text TITLE 0,0 18px origin 0.5,0.5 depth 0",
-    "Image ui_result_panel 480,270 400x300 origin 0.5,0.5 depth 0",
-    "Text BEST - 480,288 16px origin 0.5,0.5 depth 0",
-    "Text ENDLESS 480,188 18px origin 0.5,0.5 depth 0",
-    "Text LEVEL 1 · PAIRS 6 480,248 16px origin 0.5,0.5 depth 0",
-    "Text LONGEST CHAIN 0 · TIME 0:03 480,268 16px origin 0.5,0.5 depth 0",
-    "Text RESULT 480,150 36px origin 0.5,0.5 depth 0",
-    "Text SCORE 0 480,222 28px origin 0.5,0.5 depth 0",
+    "Image ui_result_panel 480,270 720x500 origin 0.5,0.5 depth 0",
+    "Text 0 450,220 16px origin 1,0.5 depth 0",
+    "Text 0 820,268 16px origin 1,0.5 depth 0",
+    "Text 0:03 820,292 16px origin 1,0.5 depth 0",
+    "Text 1 820,220 16px origin 1,0.5 depth 0",
+    "Text 6 820,244 16px origin 1,0.5 depth 0",
+    "Text BEST – 480,178 18px origin 0.5,0.5 depth 0",
+    "Text ENDLESS 480,104 18px origin 0.5,0.5 depth 0",
+    "Text GAME OVER 480,64 36px origin 0.5,0.5 depth 0",
+    "Text LEVEL 510,220 16px origin 0,0.5 depth 0",
+    "Text LONGEST CHAIN 510,268 16px origin 0,0.5 depth 0",
+    "Text PAIRS 510,244 16px origin 0,0.5 depth 0",
+    "Text SCORE 0 480,142 28px origin 0.5,0.5 depth 0",
+    "Text SPLATS 140,220 16px origin 0,0.5 depth 0",
+    "Text TIME 510,292 16px origin 0,0.5 depth 0",
     "Text [Result] 4,4 12px origin 0,0 depth 10000"
   ]
 }

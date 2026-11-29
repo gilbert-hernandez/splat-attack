@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOARD, RIVALS, RULES, TEXT, VIEW } from '../../src/config/index.js';
+import { BOARD, FLOW, RIVALS, RULES, TEXT, VIEW } from '../../src/config/index.js';
 import { layoutFor, screenFor } from '../../src/layout/layout.js';
 import { rivalLabel } from '../../src/match/ladder.js';
 
@@ -53,7 +53,17 @@ function rects(layout, mode) {
       out[`next${i}`] = { x: next.x, y: next.y + i * next.spacing, ...VIEW.nextBox };
     }
   }
+  for (const [name, r] of Object.entries(layout.ui[mode])) out[`hud ${name}`] = r;
   return Object.entries(out);
+}
+
+/** Pairs allowed to overlap: the HUD's area and panel hold its texts, and the chain readout sits over the board. */
+function mayOverlap(name, other) {
+  const pair = [name, other];
+  if (pair.includes('hud chain') && pair.includes('player')) return true;
+  if (pair.includes('hud panel') && pair.some((n) => n.startsWith('hud ') && n !== 'hud chain')) return true;
+  if (pair.includes('hud') && pair.some((n) => n.startsWith('hud '))) return true;
+  return false;
 }
 
 const inside = (r, o) => r.x >= o.x && r.y >= o.y && r.x + r.width <= o.x + o.width && r.y + r.height <= o.y + o.height;
@@ -73,6 +83,7 @@ function expectApart(layout, mode, buttons = true) {
       if ([name, other].includes('gunk') && [name, other].includes('pendingPlayer')) continue;
       if ([name, other].includes('meter') && [name, other].includes('meterPlayer')) continue;
       if (!buttons && [name, other].some((n) => n.startsWith('button '))) continue;
+      if (mayOverlap(name, other)) continue;
       expect(apart(r, o), `${name} and ${other}`).toBe(true);
     }
   }
@@ -83,8 +94,10 @@ describe.each([640, 700, 780])('portrait match at height %i', (height) => {
   it.each(['ladder', 'endless'])('%s: nothing overlaps or leaves the screen', (mode) => {
     for (const input of ['keyboard', 'touch']) {
       const all = expectApart(portrait(height, input), mode);
-      expect(Object.keys(all)).toHaveLength(mode === 'ladder' ? 17 : 12);
+      expect(Object.keys(all)).toHaveLength(mode === 'ladder' ? 24 : 18);
       if (mode === 'ladder') expect(inside(all.pendingPlayer, all.gunk)).toBe(true);
+      for (const name of ['panel', 'mode', 'best', 'score', 'level'])
+        expect(inside(all[`hud ${name}`], all.hud), name).toBe(true);
       expect(all.meterPlayer).toEqual(all.meter);
     }
   });
@@ -124,7 +137,7 @@ it('layouts never change the configuration', () => {
 describe('landscape match in touch mode', () => {
   it.each(['ladder', 'endless'])('%s: nothing overlaps or leaves the screen', (mode) => {
     const all = expectApart(landscape('touch'), mode);
-    expect(Object.keys(all)).toHaveLength(mode === 'ladder' ? 13 : 8);
+    expect(Object.keys(all)).toHaveLength(mode === 'ladder' ? 20 : 14);
   });
 });
 
@@ -173,10 +186,6 @@ describe('landscape pending gunk', () => {
       expect(all[pending].y + all[pending].height).toBeLessThanOrEqual(all[board].y);
       expect(all[board].y - (all[pending].y + all[pending].height)).toBeLessThanOrEqual(8);
     }
-    // Clear of the HUD's rows at the top center.
-    const { ui } = landscape(input);
-    expect(all.pendingPlayer.x + all.pendingPlayer.width).toBeLessThan(ui.score.x - 90);
-    expect(all.pendingRival.x).toBeGreaterThan(ui.score.x + 90);
   });
 });
 
@@ -189,11 +198,11 @@ function withoutText(layout) {
       if (!['size', 'wrap', 'spacing'].includes(key)) out[key] = strip(value);
     return out;
   };
-  const { result: _result, ...rest } = layout;
+  const { result: _result, ui: _ui, ...rest } = layout;
   return strip(rest);
 }
 
-it('touch mode moves only the landscape Ladder boards, text and result', () => {
+it('touch mode moves only the landscape Ladder boards, HUD, text and result', () => {
   const { touch, ...keyboard } = /** @type {any} */ (landscape('keyboard'));
   const touched = landscape('touch');
   expect(touched.mode).toBe('touch');
@@ -203,6 +212,8 @@ it('touch mode moves only the landscape Ladder boards, text and result', () => {
   ).toEqual(withoutText(keyboard));
   // The result moves only up and down.
   for (const [name, place] of Object.entries(touched.result)) expect(place.x, name).toBe(keyboard.result[name].x);
+  // Endless's HUD only changes text sizes.
+  expect(withoutText(touched.ui.endless)).toEqual(withoutText(keyboard.ui.endless));
   expect(touch).toBeUndefined();
   const { mode: _a, ...tallTouch } = portrait(700, 'touch');
   const { mode: _b, ...tallKeys } = portrait(700, 'keyboard');
@@ -246,10 +257,13 @@ describe('text is readable on the smallest windows', () => {
   const TEXTS = {
     preload: ['text'],
     title: ['logo', 'start', 'hint', 'version'],
-    modeSelect: ['heading', 'ladder', 'endless', 'back'],
+    modeSelect: ['heading', 'ladder', 'ladderBest', 'endless', 'endlessBest', 'back'],
     pause: ['heading', 'resume', 'quit'],
-    result: ['heading', 'mode', 'score', 'stats', 'again', 'title'],
-    ui: ['mode', 'score', 'level'],
+    result: ['heading', 'mode', 'score', 'note', 'breakdown', 'stats', 'again', 'title'],
+  };
+  const HUD = {
+    ladder: ['mode', 'score', 'match', 'level', 'best', 'chain'],
+    endless: ['mode', 'score', 'level', 'best', 'chain'],
   };
   /** @type {['portrait' | 'landscape', import('../../src/layout/layout.js').Mode][]} */
   const cases = [
@@ -270,11 +284,17 @@ describe('text is readable on the smallest windows', () => {
         expect(size * scale, `${part}.${name}`).toBeGreaterThanOrEqual(TEXT.minCssPx);
       }
     }
+    for (const [hud, names] of Object.entries(HUD)) {
+      for (const name of names) {
+        const { size } = layout.ui[hud][name];
+        expect(size * scale, `ui.${hud}.${name}`).toBeGreaterThanOrEqual(TEXT.minCssPx);
+      }
+    }
   });
 
   it('keyboard landscape keeps its sizes', () => {
-    const { title, ui, result } = landscape('keyboard');
-    expect([title.hint.size, title.start.size, ui.score.size, result.stats.size]).toEqual([14, 18, 20, 16]);
+    const { title, result } = landscape('keyboard');
+    expect([title.hint.size, title.start.size, result.stats.size]).toEqual([14, 18, 16]);
   });
 });
 
@@ -305,6 +325,131 @@ describe('meter places', () => {
         expect(choice.y).toBeLessThan(player.y + 100);
         expect(choice.x > 0 && choice.x < width && choice.y < height).toBe(true);
       }
+    }
+  });
+});
+
+describe('HUD', () => {
+  const layouts = [
+    ['landscape keyboard', landscape('keyboard')],
+    ['landscape touch', landscape('touch')],
+    ...[640, 700, 780].flatMap((h) => [
+      [`portrait ${h} keyboard`, portrait(h, 'keyboard')],
+      [`portrait ${h} touch`, portrait(h, 'touch')],
+    ]),
+  ];
+  // The longest text each readout must fit: an 8-digit run score and best, a 7-digit match.
+  const LONGEST = {
+    score: ['99,999,999'],
+    match: ['MATCH 9,999,999', 'MATCH', '9,999,999'],
+    level: ['LEVEL 99'],
+    best: ['BEST 99,999,999', 'BEST', '99,999,999'],
+    mode: ['ENDLESS'],
+    chain: ['CHAIN ×99'],
+  };
+  /** Monospace glyphs are about 0.6 em wide; stacked readouts have a label line and a value line. */
+  const fits = (name, { width, height, size, stack }) => {
+    const lines = stack ? LONGEST[name].slice(1) : LONGEST[name].slice(0, 1);
+    return lines.every((line) => line.length * size * 0.6 <= width) && size * (stack ? 2 : 1) <= height;
+  };
+
+  it.each(layouts)('%s: every readout fits its box', (_name, /** @type {any} */ layout) => {
+    for (const mode of ['ladder', 'endless']) {
+      for (const [name, place] of Object.entries(layout.ui[mode])) {
+        if (name === 'panel') continue;
+        expect(fits(name, place), `${mode} ${name}`).toBe(true);
+      }
+    }
+  });
+
+  it.each(layouts)(
+    '%s: the score is the largest text and only Ladder shows match points',
+    (_name, /** @type {any} */ layout) => {
+      for (const mode of ['ladder', 'endless']) {
+        const { score, ...rest } = layout.ui[mode];
+        for (const [name, place] of Object.entries(rest)) {
+          if (name !== 'panel' && name !== 'chain') expect(place.size, name).toBeLessThan(score.size);
+        }
+        expect(score.size).toBeGreaterThan(layout.match.ladder.rivalLabel.size);
+      }
+      expect(layout.ui.endless.match).toBeUndefined();
+    },
+  );
+
+  it.each(['keyboard', 'touch'])('stays clear of everything in landscape %s mode', (input) => {
+    for (const mode of ['ladder', 'endless']) expectApart(landscape(input), mode, input === 'touch');
+  });
+});
+
+describe('result', () => {
+  const layouts = [
+    ['landscape keyboard', landscape('keyboard')],
+    ['landscape touch', landscape('touch')],
+    ...[640, 700, 780].flatMap((h) => [
+      [`portrait ${h} keyboard`, portrait(h, 'keyboard')],
+      [`portrait ${h} touch`, portrait(h, 'touch')],
+    ]),
+  ];
+  const words = FLOW.result;
+  const longestRival = (format) => Math.max(...RIVALS.map((r) => rivalLabel(r.number, format, 10).length));
+  // Rows on each side for a Ladder win, a Ladder run over and Endless.
+  const CASES = [
+    { breakdown: 5, stats: 5 },
+    { breakdown: 4, stats: 7 },
+    { breakdown: 1, stats: 4 },
+  ];
+  const LABELS = [words.splats, words.gunk, words.speed, words.clean, words.runSoFar, words.level, words.pairs, words.longestChain, words.gunkSent, words.time, words.rivalsBeaten, words.reached]; // prettier-ignore
+  const BUTTON = { width: 160, height: 48 };
+  const glyph = (size) => size * 0.6;
+
+  /** The result's rectangles for one case. */
+  function resultRects(result, rows) {
+    const { format } = result.mode;
+    const centered = (place, chars) => ({
+      x: place.x - (chars * glyph(place.size)) / 2,
+      y: place.y - place.size / 2,
+      width: chars * glyph(place.size),
+      height: place.size,
+    });
+    const out = {
+      heading: centered(result.heading, words.gameOver.length),
+      mode: centered(result.mode, `${FLOW.outcomes.draw} · `.length + longestRival(format)),
+      score: centered(result.score, `${words.matchTotal} 9,999,999`.length),
+      note: centered(result.note, Math.max(`${words.newBest} 99,999,999`.length, words.newLap.length - 7 + longestRival(format))), // prettier-ignore
+      again: { x: result.again.x - BUTTON.width / 2, y: result.again.y - BUTTON.height / 2, ...BUTTON },
+      title: { x: result.title.x - BUTTON.width / 2, y: result.title.y - BUTTON.height / 2, ...BUTTON },
+    };
+    const column = (place, count, from) => ({
+      x: place.labelX,
+      y: from - place.size / 2,
+      width: place.valueX - place.labelX,
+      height: (count - 1) * place.spacing + place.size,
+    });
+    const { breakdown, stats } = result;
+    out.breakdown = column(breakdown, rows.breakdown, breakdown.y);
+    const statsY = stats.follow ? breakdown.y + rows.breakdown * breakdown.spacing + breakdown.spacing / 2 : stats.y;
+    out.stats = column(stats, rows.stats, statsY);
+    return out;
+  }
+
+  it.each(layouts)('%s: every case fits on screen without overlaps', (_name, /** @type {any} */ layout) => {
+    const { width, height } = layout.screen;
+    for (const rows of CASES) {
+      const all = Object.entries(resultRects(layout.result, rows));
+      for (const [name, r] of all) {
+        expect(inside(r, { x: 0, y: 0, width, height }), `${name} ${JSON.stringify(rows)}`).toBe(true);
+        for (const [other, o] of all) {
+          if (other !== name) expect(apart(r, o), `${name} and ${other} ${JSON.stringify(rows)}`).toBe(true);
+        }
+      }
+    }
+  });
+
+  it.each(layouts)('%s: the longest label and value fit a row', (_name, /** @type {any} */ layout) => {
+    for (const column of [layout.result.breakdown, layout.result.stats]) {
+      const longest = Math.max(...LABELS.map((l) => l.length)) + 1 + '99,999,999'.length;
+      expect(longest * glyph(column.size)).toBeLessThanOrEqual(column.valueX - column.labelX);
+      expect(column.spacing).toBeGreaterThanOrEqual(column.size);
     }
   });
 });

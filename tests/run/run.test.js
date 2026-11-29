@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { RIVALS } from '../../src/config/rivals.js';
 import { RULES } from '../../src/config/rules.js';
@@ -10,6 +11,7 @@ import {
   finishMatch,
   nextMatch,
   quitRun,
+  runBreakdown,
   runStats,
   tallyEvents,
 } from '../../src/run/run.js';
@@ -147,4 +149,32 @@ describe('tally', () => {
 it('rejects an unknown mode or a bad seed', () => {
   expect(() => createRun(/** @type {any} */ ('story'), 1)).toThrow('mode');
   expect(() => createRun('ladder', -1)).toThrow();
+});
+
+describe('breakdown', () => {
+  it('sums every match of a run of two wins and a loss', () => {
+    const run = createRun('ladder', 42);
+    finishMatch(run, result('win', { score: 1000, gunk: 2 }));
+    finishMatch(run, result('win', { score: 2000, gunk: 1, ticks: 600 }));
+    finishMatch(run, result('loss', { score: 500 }));
+    const [a, b, c] = run.matches;
+    const breakdown = runBreakdown(run);
+    expect(breakdown).toEqual({
+      points: a.points + b.points + c.points,
+      gunkPoints: a.gunkPoints + b.gunkPoints + c.gunkPoints,
+      speed: a.bonus.speed + b.bonus.speed,
+      clean: a.bonus.clean + b.bonus.clean,
+      total: run.score,
+    });
+    expect(breakdown.gunkPoints).toBe(3 * RULES.bonus.gunkPoints);
+  });
+
+  it('adds up to the score of the stored Ladder run', () => {
+    const { record } = JSON.parse(readFileSync(new URL('../core/runs/ladder.json', import.meta.url), 'utf8'));
+    expect(runBreakdown(record).total).toBe(record.score);
+  });
+
+  it('is all zero before any match', () => {
+    expect(runBreakdown(createRun('endless', 1))).toEqual({ points: 0, gunkPoints: 0, speed: 0, clean: 0, total: 0 });
+  });
 });

@@ -69,3 +69,16 @@ export function placeText(text, { x, y, size = 0, wrap = 0 }) {
   if (size) text.setFontSize(size);
   text.setWordWrapWidth(wrap || null);
 }
+
+/**
+ * Puts a text in a layout box: centered by default, or against its left or right edge, and centered
+ * up and down. A stacked box puts the label over the value.
+ * @param {any} text
+ * @param {{x: number, y: number, width: number, height: number, size?: number, align?: string}} box
+ */
+export function placeInBox(text, { x, y, width, height, size = 0, align = 'center' }) {
+  const across = { left: 0, center: 0.5, right: 1 }[align] ?? 0.5;
+  text.setOrigin(across, 0.5).setAlign(align);
+  text.setPosition(x + width * across, y + height / 2);
+  if (size) text.setFontSize(size);
+}

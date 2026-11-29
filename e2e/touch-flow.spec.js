@@ -76,3 +76,58 @@ for (const size of [
     });
   }
 }
+
+/** Wins the running Ladder match at once (debug), and waits until the result takes touches. */
+async function winMatch(page) {
+  await page.evaluate(() => /** @type {any} */ (window.__GAME__.scene.getScene('Match')).debug.forceEnd(1));
+  await waitForScene(page, 'Result');
+  await page.waitForFunction(() => /** @type {any} */ (window.__GAME__.scene.getScene('Result')).ready);
+}
+
+const mainButton = (page) =>
+  page.evaluate(() => /** @type {any} */ (window.__GAME__.scene.getScene('Result')).againButton.label.text);
+const run = (page) =>
+  page.evaluate(() => {
+    const { rival, lap, matches, end } = /** @type {any} */ (window.__GAME__).run;
+    return { rival, lap, matches: matches.length, end };
+  });
+
+for (const size of [
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
+]) {
+  test(`Ladder: NEXT RIVAL, run over, PLAY AGAIN and quit by touch at ${size.width}x${size.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    const problems = await openGame(page);
+    const finger = await fingers(page);
+    await tap(page, finger, 'Title', 'startButton');
+    await waitForScene(page, 'ModeSelect');
+    await waitFrames(page);
+    await tap(page, finger, 'ModeSelect', 'ladderButton');
+    await waitForScene(page, 'UI');
+    await waitFrames(page);
+
+    await winMatch(page);
+    expect(await mainButton(page)).toBe('NEXT RIVAL');
+    await tap(page, finger, 'Result', 'againButton');
+    await waitForScene(page, 'UI');
+    await waitFrames(page);
+    expect(await run(page)).toMatchObject({ rival: 2, lap: 1, matches: 1, end: null });
+
+    await finishMatch(page);
+    expect(await mainButton(page)).toBe('PLAY AGAIN');
+    await tap(page, finger, 'Result', 'againButton');
+    await waitForScene(page, 'UI');
+    await waitFrames(page);
+    expect(await run(page)).toMatchObject({ rival: 1, lap: 1, matches: 0, end: null });
+
+    await tap(page, finger, 'Match', 'pause');
+    await page.waitForFunction(() => window.__GAME__.scene.getScene('Pause')?.ready);
+    await tap(page, finger, 'Pause', 'quitButton');
+    await waitForScene(page, 'Title');
+    expect(await inputMode(page)).toBe('touch');
+    expect(problems).toEqual([]);
+  });
+}

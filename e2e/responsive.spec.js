@@ -192,8 +192,8 @@ test('the result keeps its content through a rotation, and its buttons work', as
   await waitForScene(page, 'Result');
   const texts = () =>
     page.evaluate(() => {
-      const { scoreText, statTexts } = /** @type {any} */ (window.__GAME__.scene.getScene('Result'));
-      return [scoreText, ...statTexts].map((t) => t.text);
+      const { scoreText, rowTexts } = /** @type {any} */ (window.__GAME__.scene.getScene('Result'));
+      return [scoreText, ...rowTexts].map((t) => t.text);
     });
   const before = await texts();
   await toPortrait(page);

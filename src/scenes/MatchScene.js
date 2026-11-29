@@ -12,6 +12,7 @@ import MatchStats from '../match/stats.js';
 import { createRun, finishMatch, markEdited, nextMatch, quitRun } from '../run/run.js';
 import TouchButton from '../ui/TouchButton.js';
 import BoardView from '../view/BoardView.js';
+import ChainView from '../view/ChainView.js';
 import MeterView from '../view/MeterView.js';
 import PendingView from '../view/PendingView.js';
 import { addSceneLabel } from './sceneLabel.js';
@@ -45,6 +46,7 @@ export default class MatchScene extends Phaser.Scene {
     this.rivalView = solo ? null : new BoardView(this, { frameKey: 'board_frame_rival' });
     this.pending = solo ? null : [new PendingView(this), new PendingView(this)];
     this.meters = solo ? [new MeterView(this)] : [new MeterView(this), new MeterView(this)];
+    this.chain = new ChainView(this);
     this.makeChoicePanel();
     this.rivalText = solo
       ? null
@@ -131,9 +133,10 @@ export default class MatchScene extends Phaser.Scene {
   }
 
   /** @param {import('../layout/layout.js').Layout} layout */
-  place({ match, mode }, rotated) {
+  place({ match, mode, ui }, rotated) {
     const { player, gameOver, meterPlayer, choice } = match[this.mode];
     this.view.place(player);
+    this.chain.place(ui[this.mode].chain);
     this.meters[0].place(meterPlayer);
     this.meters[1]?.place(match.ladder.meterRival);
     this.choicePanel.setPosition(choice.x, choice.y);
@@ -254,6 +257,7 @@ export default class MatchScene extends Phaser.Scene {
     this.stats = new MatchStats();
     this.overTicks = 0;
     this.gameOverText.setVisible(false);
+    this.chain.reset();
     this.rivalText?.setText(rivalLabel(this.rival, this.rivalFormat, this.lap));
     /** The CPU rival playing the rival's board, or null in Endless. */
     this.rivalBot = this.rivalView ? createRival(`rival${this.rival}`, seed, { lap: this.lap }) : null;
@@ -277,6 +281,7 @@ export default class MatchScene extends Phaser.Scene {
 
   tick(state, events, rivalEvents) {
     this.view.tick(state, events);
+    this.chain.tick(events);
     if (rivalEvents) this.rivalView.tick(this.runner.rival, rivalEvents);
     this.stats.add(events);
     if (events.some(({ type }) => type === 'lock')) this.touch.lock();
@@ -316,10 +321,24 @@ export default class MatchScene extends Phaser.Scene {
     this.pending[1].show(this.runner.rival.pending);
   }
 
+  /**
+   * Hides both boards, the next pairs, the ghost, the Bomb target, the meter choice and the chain
+   * readout, so a paused player can't plan; or shows them again as the match has them.
+   * @param {boolean} visible
+   */
+  setBoardsVisible(visible) {
+    this.view.setVisible(visible);
+    this.rivalView?.setVisible(visible);
+    this.chain.setVisible(visible);
+    if (visible) this.showMeters();
+    else this.choicePanel.setVisible(false);
+  }
+
   openPause() {
     if (this.pauseOpen || this.finished) return;
     this.pauseOpen = true;
     this.releaseInput();
+    this.setBoardsVisible(false);
     this.scene.pause();
     this.scene.launch('Pause');
   }
@@ -328,6 +347,7 @@ export default class MatchScene extends Phaser.Scene {
   closePause() {
     this.pauseOpen = false;
     this.releaseInput();
+    this.setBoardsVisible(true);
     this.scene.resume();
   }
 

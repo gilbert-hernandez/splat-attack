@@ -39,7 +39,7 @@ test('score and level follow the engine', async ({ page }) => {
   await openGame(page);
   await startStopped(page, 'endless');
   await waitFrames(page, 2);
-  expect(await read(page, 'UI', 'scoreText.text')).toBe('SCORE 0');
+  expect(await read(page, 'UI', 'scoreText.text')).toBe('0');
   expect(await read(page, 'UI', 'levelText.text')).toBe('LEVEL 1');
 
   // Four reds on the floor splat for 80; the next pair is the 11th.
@@ -62,7 +62,7 @@ test('score and level follow the engine', async ({ page }) => {
     });
   for (let i = 0; i < 60; i++) {
     const { state, score, level } = await shown();
-    expect(score).toBe(`SCORE ${state.score}`);
+    expect(score).toBe(state.score.toLocaleString('en-US'));
     expect(level).toBe(`LEVEL ${state.pairs > 10 ? 2 : 1}`);
     if (state.pairs > 10) break;
   }
@@ -105,13 +105,32 @@ test("the endless result shows a known match's numbers", async ({ page }) => {
   await waitForScene(page, 'Result');
   await waitFrames(page);
   expect(await read(page, 'Result', 'mode')).toBe('endless');
-  expect(await read(page, 'Result', 'scoreText.text')).toBe('SCORE 4321');
-  const rows = await page.evaluate(() =>
-    /** @type {any} */ (window.__GAME__.scene.getScene('Result')).statTexts.map((t) => t.text),
-  );
+  expect(await read(page, 'Result', 'headingText.text')).toBe('GAME OVER');
+  expect(await read(page, 'Result', 'scoreText.text')).toBe('SCORE 4,321');
   // startStopped picks its own seed, so the run can't be recorded and sets no best.
-  expect(rows).toEqual(['LEVEL 3 · PAIRS 23', 'LONGEST CHAIN 5 · TIME 1:23', 'BEST -']);
+  expect(await read(page, 'Result', 'noteText.text')).toBe('BEST –');
+  expect(await resultRows(page)).toEqual({
+    breakdown: [['SPLATS', '4,321']],
+    stats: [
+      ['LEVEL', '3'],
+      ['PAIRS', '23'],
+      ['LONGEST CHAIN', '5'],
+      ['TIME', '1:23'],
+    ],
+  });
 });
+
+/** The result's rows as [label, value] pairs. */
+function resultRows(page) {
+  return page.evaluate(() => {
+    const result = /** @type {any} */ (window.__GAME__.scene.getScene('Result'));
+    const pairs = (rows) => rows.map(({ label, value }) => [label.text, value.text]);
+    return { breakdown: pairs(result.breakdownRows), stats: pairs(result.statRows) };
+  });
+}
+
+/** A score as the game writes it. */
+const score = (n) => n.toLocaleString('en-US');
 
 /** Ends the stopped Ladder match with a top-out on one side, with known numbers, and opens the result. */
 async function ladderResult(page, side) {
@@ -130,45 +149,69 @@ async function ladderResult(page, side) {
   }, side);
   await waitForScene(page, 'Result');
   await waitFrames(page);
-  return page.evaluate(() => {
+  const texts = await page.evaluate(() => {
     const result = /** @type {any} */ (window.__GAME__.scene.getScene('Result'));
     return {
-      heading: result.children.list.find((c) => ['WIN', 'LOSS'].includes(c.text))?.text,
+      heading: result.headingText.text,
+      mode: result.modeText.text,
       score: result.scoreText.text,
-      rows: result.statTexts.map((t) => t.text),
+      note: result.noteText.text,
+      again: result.againButton.label.text,
       run: result.run,
     };
   });
+  return { ...texts, ...(await resultRows(page)) };
 }
 
-test('a won Ladder result shows WIN, the breakdown, the run score and the gunk sent', async ({ page }) => {
-  const { heading, score, rows, run } = await ladderResult(page, 1);
+test('a won Ladder result shows WIN, the breakdown, the run score and the next rival', async ({ page }) => {
+  const { heading, mode, score: total, note, again, breakdown, stats, run } = await ladderResult(page, 1);
   const gunk = 9 * RULES.bonus.gunkPoints;
   const { speed, clean } = run.matches[0].bonus;
   expect(heading).toBe('WIN');
-  expect(score).toBe(`RUN ${4321 + speed + clean}`);
+  expect(mode).toBe('WIN · L1 · RIVAL 1 · ROOKIE');
+  expect(total).toBe(`MATCH ${score(4321 + speed + clean)}`);
   expect(speed).toBe(RULES.bonus.speedPoints - 83 * RULES.bonus.speedDecay);
-  expect(rows).toEqual([
-    `MATCH ${4321 - gunk} · GUNK ${gunk}`,
-    `SPEED ${speed} · CLEAN ${clean}`,
-    'LEVEL 3 · PAIRS 23',
-    'LONGEST CHAIN 5 · TIME 1:23',
-    'GUNK SENT 9',
+  expect(breakdown).toEqual([
+    ['SPLATS', score(4321 - gunk)],
+    ['GUNK', score(gunk)],
+    ['SPEED BONUS', score(speed)],
+    ['CLEAN BONUS', score(clean)],
+    ['RUN SO FAR', score(4321 + speed + clean)],
   ]);
+  expect(stats).toEqual([
+    ['LEVEL', '3'],
+    ['PAIRS', '23'],
+    ['LONGEST CHAIN', '5'],
+    ['GUNK SENT', '9'],
+    ['TIME', '1:23'],
+  ]);
+  expect(note).toBe('NEXT: L1 · RIVAL 2 · RUSHER');
+  expect(again).toBe('NEXT RIVAL');
 });
 
-test('a lost Ladder result shows LOSS, RUN OVER and the best', async ({ page }) => {
-  const { heading, score, rows } = await ladderResult(page, 0);
+test('a lost Ladder result shows RUN OVER, the run breakdown and the best', async ({ page }) => {
+  const { heading, mode, score: total, note, again, breakdown, stats } = await ladderResult(page, 0);
   const gunk = 9 * RULES.bonus.gunkPoints;
-  expect(heading).toBe('LOSS');
-  expect(score).toBe('RUN OVER 4321');
-  expect(rows).toEqual([
-    `MATCH ${4321 - gunk} · GUNK ${gunk}`,
-    'BEST -',
-    'LEVEL 3 · PAIRS 23',
-    'LONGEST CHAIN 5 · TIME 1:23',
-    'GUNK SENT 9',
+  expect(heading).toBe('RUN OVER');
+  expect(mode).toBe('LOSS · L1 · RIVAL 1 · ROOKIE');
+  expect(total).toBe('RUN 4,321');
+  expect(breakdown).toEqual([
+    ['SPLATS', score(4321 - gunk)],
+    ['GUNK', score(gunk)],
+    ['SPEED BONUS', '0'],
+    ['CLEAN BONUS', '0'],
   ]);
+  expect(stats).toEqual([
+    ['LEVEL', '3'],
+    ['PAIRS', '23'],
+    ['LONGEST CHAIN', '5'],
+    ['GUNK SENT', '9'],
+    ['TIME', '1:23'],
+    ['RIVALS BEATEN', '0'],
+    ['REACHED', 'L1 #1'],
+  ]);
+  expect(note).toBe('BEST –');
+  expect(again).toBe('PLAY AGAIN');
 });
 
 test('pausing holds the result back, and Quit then skips it', async ({ page }) => {

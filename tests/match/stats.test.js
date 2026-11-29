@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { INPUT, step } from '../../src/core/engine.js';
 import { playReplay } from '../../src/core/replay.js';
 import MatchRunner from '../../src/match/runner.js';
-import MatchStats, { formatTime } from '../../src/match/stats.js';
+import MatchStats, { formatScore, formatTime } from '../../src/match/stats.js';
 import { stateWith } from '../core/fixtures.js';
 
 it('sums up a match with a long chain, keeping the longest', () => {
@@ -50,4 +50,25 @@ it('counts cancelled gunk as sent and keeps a Ladder outcome', () => {
   stats.add([{ type: 'attack', gunk: 1, cancelled: 0, sent: 1, pending: 0 }]);
   const state = stateWith('.......');
   expect(stats.summary(state, 'win')).toMatchObject({ gunkSent: 6, outcome: 'win' });
+});
+
+it.each([
+  [0, '0'],
+  [999, '999'],
+  [1000, '1,000'],
+  [12340, '12,340'],
+  [1234567, '1,234,567'],
+  [-4500, '-4,500'],
+])('formats the score %i as %s', (score, text) => {
+  expect(formatScore(score)).toBe(text);
+});
+
+it('formats scores the same in any locale', () => {
+  const original = Number.prototype.toLocaleString;
+  Number.prototype.toLocaleString = () => 'wrong';
+  try {
+    expect(formatScore(1234567)).toBe('1,234,567');
+  } finally {
+    Number.prototype.toLocaleString = original;
+  }
 });

@@ -39,6 +39,18 @@ export default class BoardView {
     /** The Bomb target's outline, shown while the meter choice is open. */
     this.target = scene.add.graphics().setDepth(DEPTH.target);
     this.showTarget = false;
+    /** True while hidden (under Pause), whatever the match does. */
+    this.hidden = false;
+  }
+
+  /**
+   * Hides the whole board, its next pairs and the Bomb target, or shows them again as the match has them.
+   * @param {boolean} visible
+   */
+  setVisible(visible) {
+    this.hidden = !visible;
+    for (const part of [this.fill, this.frame, ...this.nextBoxes]) part.setVisible(visible);
+    this.draw();
   }
 
   /**
@@ -113,6 +125,11 @@ export default class BoardView {
     const { model, pools } = this;
     if (!model) return;
     for (const pool of Object.values(pools)) pool.begin();
+    if (this.hidden) {
+      for (const pool of Object.values(pools)) pool.end();
+      this.target.clear();
+      return;
+    }
     for (const { col, row, color } of model.drawStains()) {
       pools.stains.place(this.left(col), this.top(row), `stain_${name(color)}`, 0, this.scale);
     }

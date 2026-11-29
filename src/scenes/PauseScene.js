@@ -13,7 +13,8 @@ export default class PauseScene extends Phaser.Scene {
   create() {
     this.ready = false;
     this.left = false;
-    const shade = this.add.rectangle(0, 0, 1, 1, 0x000000, 0.7).setOrigin(0);
+    // Opaque, with the boards hidden underneath too: a paused player can't study them.
+    const shade = this.add.rectangle(0, 0, 1, 1, FLOW.pauseBackdrop, FLOW.pauseBackdropAlpha).setOrigin(0);
     const heading = this.add.text(0, 0, 'PAUSED', { fontFamily: FLOW.fontFamily, fontSize: '40px' }).setOrigin(0.5);
     this.resumeButton = new Button(this, 'RESUME', () => this.resume());
     this.quitButton = new Button(this, 'QUIT', () => this.quit());

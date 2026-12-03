@@ -56,7 +56,7 @@ Controls: A/D or ←/→ move · S or ↓ soft drop · Q/E or Z/X rotate · Spac
 
 Touch: drag to move, tap to rotate clockwise, drag down to soft drop, plus on-screen rotate, meter and pause buttons
 
-Not in the demo: leaderboard, accounts, local or online multiplayer, story mode. Sound is optional (SA-16).
+Not in the demo: leaderboard, accounts, local or online multiplayer, story mode. SA-16 adds sound effects only; music is left for later.
 
 ## 2. Architecture
 
@@ -101,7 +101,7 @@ New, because the engine is deterministic:
 |---|---|---|
 | M1 Core | SA-1 to SA-6 | 0.0.1 … 0.0.5, then **0.1.0** |
 | M2 Versus | SA-26 to SA-29 (mobile), then SA-7 to SA-13, with SA-31 after SA-11 | 0.1.1 … 0.1.11, then **0.2.0** |
-| M3 Art & Polish | SA-14, SA-32, then SA-15 to SA-17 (+ Art) | 0.2.1 … 0.2.4, then **0.3.0** (demo) |
+| M3 Art & Polish | SA-14, SA-32, SA-16, SA-15, then SA-17 (+ Art) | 0.2.1 … 0.2.4, then **0.3.0** (demo) |
 
 ## 5. Workflow
 
@@ -137,8 +137,8 @@ Every commit and push needs Gilbert's OK, no Claude co-author lines. Use the Git
 | SA-13 | HUD and game flow | `add-hud-game-flow` | Mode select, prominent score, chain, meter, pending gunk, boards hidden on pause, portrait and landscape, result breakdown + personal best | 12 |
 | SA-14 | Integrate david's art | `integrate-art-assets` | No placeholder warnings; animations; 1×/2× visual check in both orientations | 13, all Art |
 | SA-32 | Adopt Arcade Scores v1 | `adopt-arcade-scores` | Bests in `arcade.scores.v1.splat-attack` (modes `ladder-r1`, `endless-r1`), old keys migrated, runs posted when framed; Arcade catalog `scores` block | 14 |
-| SA-15 | Juice & balance | `juice-balance-pass` | Splat FX, shake, chain callouts, score popups; sim targets met; colorblind check; smooth on a phone | 14, 32 |
-| SA-16 | Sound & music (optional) | `add-audio` | Original or licensed audio only; credits; mute. If cut, the M3 patch numbers shift | 15 |
+| SA-16 | Sound effects (0.2.3) | `add-sound-effects` | ZzFX sounds made with the arcade-sfx MCP, one per game moment; credits; mute remembered. No music for now | 14, 32 |
+| SA-15 | Juice & balance (0.2.4) | `juice-balance-pass` | Splat FX, shake, chain callouts, score popups; sim targets met; colorblind check; smooth on a phone | 14, 32, 16 |
 | SA-17 | Deploy demo + list in Arcade | `deploy-demo` | Subdomain + TLS, deploy script, social preview, phone check, Arcade entry | 15 |
 
 ## 7. Art tickets (assigned to david)

@@ -15,3 +15,6 @@ tests/core/runs/
 
 # SA-32: Arcade's scores client, copied unchanged (re-copy from ~/Arcade, never reformat).
 src/match/arcadeScores.js
+
+# SA-16: SFX library and pack as the arcade-sfx MCP writes them (never reformat).
+assets-src/sfx/

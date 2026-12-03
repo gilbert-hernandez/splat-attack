@@ -137,8 +137,8 @@ const shownBoards = (page) =>
 async function busyMatch(page) {
   await startStopped(page, 'ladder');
   await advance(page, 50, 16);
-  // M fills the player's meter (debug), Space opens the choice.
-  await page.keyboard.press('KeyM');
+  // I fills the player's meter (debug), Space opens the choice.
+  await page.keyboard.press('KeyI');
   await page.keyboard.press('Space');
   await waitFrames(page, 2);
 }

@@ -26,6 +26,8 @@ export default defineConfig({
   build: {
     // Phaser is one large module; don't warn about it on every build.
     chunkSizeWarningLimit: 2000,
+    // Sounds stay files, as in dev, even the tiny ones Vite would inline as data URLs (SA-16).
+    assetsInlineLimit: (file) => (file.endsWith('.wav') ? false : undefined),
   },
   test: {
     include: ['tests/**/*.test.js'],

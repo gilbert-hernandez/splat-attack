@@ -6,6 +6,7 @@
     "Image ui_logo 480,170 480x160 origin 0.5,0.5 depth 0",
     "Image ui_title_bg 480,270 960x540 origin 0.5,0.5 depth -1",
     "Text A/D or Left/Right move · S or Down drop · Q/E or Z/X rotate · Space meter · Esc pause 480,460 14px origin 0.5,0.5 depth 0",
+    "Text SOUND ON 948,20 14px origin 1,0.5 depth 0",
     "Text [Title] 4,4 12px origin 0,0 depth 10000",
     "Text version 8,532 14px origin 0,1 depth 0"
   ],
@@ -74,7 +75,7 @@
     "Sprite depth 4 hidden",
     "Sprite depth 4 hidden",
     "Text  176,200 28px origin 0.5,0.5 depth 60 hidden",
-    "Text 1-5 twice: next pair · B board · P freeze · . step · F fast · G/H gunk you/rival · M/N meter you/rival · V rival · W win · R end 480,528 11px origin 0.5,0.5 depth 0",
+    "Text 1-5 twice: next pair · B board · P freeze · . step · F fast · G/H gunk you/rival · I/O meter you/rival · V rival · W win · R end 480,528 11px origin 0.5,0.5 depth 0",
     "Text GAME 176,270 48px origin 0.5,0.5 depth 100 hidden",
     "Text L1 · DOT · ROOKIE 784,48 15px origin 0.5,0.5 depth 0",
     "Text [Match] 4,4 12px origin 0,0 depth 10000"
@@ -97,6 +98,7 @@
     "Container>Text RESUME 0,0 18px origin 0.5,0.5 depth 0",
     "Rectangle  0,0 960x540 origin 0,0 depth 0",
     "Text PAUSED 480,160 40px origin 0.5,0.5 depth 0",
+    "Text SOUND ON 480,400 18px origin 0.5,0.5 depth 0",
     "Text [Pause] 4,36 12px origin 0,0 depth 10000"
   ],
   "Match endless": [
@@ -137,7 +139,7 @@
     "Sprite blob_yellow_idle 624,114 32x32 origin 0,0 depth 6",
     "Sprite char_player_idle 136,230 192x192 origin 0,0 depth 7",
     "Text  480,200 28px origin 0.5,0.5 depth 60 hidden",
-    "Text 1-5 twice: next pair · B board · P freeze · . step · F fast · G/H gunk you/rival · M/N meter you/rival · V rival · W win · R end 480,528 11px origin 0.5,0.5 depth 0",
+    "Text 1-5 twice: next pair · B board · P freeze · . step · F fast · G/H gunk you/rival · I/O meter you/rival · V rival · W win · R end 480,528 11px origin 0.5,0.5 depth 0",
     "Text GAME 480,270 48px origin 0.5,0.5 depth 100 hidden",
     "Text [Match] 4,4 12px origin 0,0 depth 10000"
   ],
@@ -200,7 +202,7 @@
     "Sprite depth 4 hidden",
     "Sprite depth 4 hidden",
     "Text  480,200 28px origin 0.5,0.5 depth 60 hidden",
-    "Text 1-5 twice: next pair · B board · P freeze · . step · F fast · G/H gunk you/rival · M/N meter you/rival · V rival · W win · R end 480,528 11px origin 0.5,0.5 depth 0",
+    "Text 1-5 twice: next pair · B board · P freeze · . step · F fast · G/H gunk you/rival · I/O meter you/rival · V rival · W win · R end 480,528 11px origin 0.5,0.5 depth 0",
     "Text GAME 480,270 48px origin 0.5,0.5 depth 100",
     "Text [Match] 4,4 12px origin 0,0 depth 10000"
   ],

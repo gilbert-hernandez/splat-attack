@@ -18,3 +18,6 @@ src/match/arcadeScores.js
 
 # SA-16: SFX library and pack as the arcade-sfx MCP writes them (never reformat).
 assets-src/sfx/
+
+# SA-16: the SFX pack as exported; sounds.json is reference data.
+src/assets/sfx/

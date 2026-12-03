@@ -68,7 +68,7 @@ test('three runs in a row each start clean and leave nothing behind', async ({ p
 
   for (let run = 0; run < 3; run++) {
     // Leave something to clean up: a full meter, pending gunk and the choice open, then lose.
-    await page.keyboard.press('KeyM');
+    await page.keyboard.press('KeyI');
     await page.keyboard.press('KeyG');
     await page.keyboard.press('KeyR');
     await toResult(page);
@@ -88,7 +88,7 @@ test('quitting with a full meter and gunk pending, then starting again, starts c
   const problems = await openGame(page);
   await startMatch(page, 'ladder');
   const first = await sessionCounts(page);
-  await page.keyboard.press('KeyM');
+  await page.keyboard.press('KeyI');
   await page.keyboard.press('KeyG');
   await page.keyboard.press('Space');
   await page.waitForFunction(() => {

@@ -56,14 +56,14 @@ Debug ticks (fast-forward, step) go through the same `tick`; throttling keeps fa
 - `match-start` in `MatchScene.startMatch` (not `begin`, so test and debug restarts stay quiet).
 - `pause` in `openPause` (one place covers Esc, the touch button, blur and rotation).
 - `new-best` when Result opens with `saved.isNew`.
-- `Button` gets an optional `sound: 'ui-click' | 'ui-back'` (default `ui-click`) played on release, and plays `ui-hover` when the mouse moves onto it (from `PressRule`'s `onChange` when `hover` turns true). BACK, QUIT and TITLE pass `ui-back`.
-- Keyboard shortcuts (Enter, Space, Esc) call a `choose(sound, action)` helper that plays the same sound as the button. Esc that resumes from Pause plays `ui-click`, like RESUME.
+- The click sound lives in each scene's action (Title `start`, ModeSelect `leave`, Ladder and Result `leave`, Pause `resume` / `quit`), after its existing once-only guard. Buttons and keyboard shortcuts call the same action, so Enter, Space and Esc sound the same as the button they stand for, and a double press plays once. Going to the title or quitting is `ui-back`; everything else `ui-click`. Esc that resumes from Pause plays `ui-click`, like RESUME.
+- `Button` only plays `ui-hover`, when the mouse moves onto it (its `refresh`, when `PressRule`'s `hover` turns true).
 - In-match `TouchButton`s play nothing themselves; the action they cause does.
 
 ### 5. Mute: M everywhere, and a toggle on Title and Pause
 
 - `bindMuteKey(scene)` in Title, ModeSelect, Ladder, Match, Pause and Result. While Pause is open Match is paused, so only Pause's handler runs; the shared `timeStamp` guard stops double toggles anyway.
-- **Debug keys**: `KeyM: 'meterPlayer'` and `KeyN: 'meterRival'` move to `KeyK` and `KeyL`, and the on-screen hint changes to `K/L meter you/rival`. `e2e/debug.spec.js` follows.
+- **Debug keys**: `KeyM: 'meterPlayer'` and `KeyN: 'meterRival'` move to `KeyI` and `KeyO` (K is the "unmapped key" in `e2e/modes.spec.js`), and the on-screen hint changes to `I/O meter you/rival`. `e2e/debug.spec.js` follows.
 - `src/ui/SoundToggle.js`: a text button, `SOUND ON` / `SOUND OFF`, in Silkscreen with the outline style, using `PressRule` so touch works the same as buttons. It listens for `MUTE_CHANGED` and unsubscribes on shutdown. Places come from `src/config/layout.js` (`title.sound`, `pause.sound`), per orientation, with a bigger hit area in touch mode (`touch` overrides). Title: the top-right corner, clear of the logo. Pause: under QUIT.
 
 ### 6. Loading

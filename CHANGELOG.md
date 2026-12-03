@@ -4,6 +4,21 @@ All notable changes to Splat Attack. The format follows [Keep a Changelog](https
 
 Versioning is [SemVer](https://semver.org/) 0.x. Each Dev ticket bumps the patch, and the last ticket of a milestone bumps the minor (M1 = 0.1.0, M2 = 0.2.0, M3 = 0.3.0). Ticket numbers (SA-n) refer to the Splat Attack project in Vikunja.
 
+## [0.2.3] - 2026-12-03
+
+Splat Attack has sound: 27 original sound effects, no music yet.
+
+### Added
+
+- **Sound effects** (SA-16): 27 original ZzFX sounds, made with the arcade-sfx MCP (source library in `assets-src/sfx/`, list in `ASSETS.md`). Match sounds come from the engine's events for the player's board: moves, turns, landing, splats, chain steps rising in pitch, big chains, gunk cracking, breaking and dropping, attacks sent or cancelled, the full meter, Rinse, Bomb, level ups and the end of the match. The rival is heard only when its gunk comes at the player, and overtime sounds an alarm. Menus play hover, forward and back sounds, and keyboard shortcuts sound like their buttons; matches play a start and a pause sound, and the result plays NEW BEST. Frequent sounds are throttled. Sound never changes a match or its replay.
+- **Mute** (SA-16): M mutes in every scene, and a SOUND ON / SOUND OFF toggle sits on the title and the pause screen (tappable in both orientations). The choice is remembered in `splat-attack:muted`.
+
+### Changed
+
+- **Debug keys** (SA-16): the fill-meter keys move from M/N to I/O, since M now mutes.
+
+Browsers keep audio locked until the first tap, click or key of a visit; sounds asked for before that are dropped, not played late. No rules change: `rulesVersion` stays 1.
+
 ## [0.2.2] - 2026-12-03
 
 Personal bests move onto Arcade Scores v1, so finished runs can reach the Arcade leaderboards.

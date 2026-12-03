@@ -8,3 +8,4 @@ export { RIVALS } from './rivals.js';
 export { CONTROLS, CLOCK } from './input.js';
 export { TOUCH } from './touch.js';
 export { VIEW } from './view.js';
+export { AUDIO } from './audio.js';

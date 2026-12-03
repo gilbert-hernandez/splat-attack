@@ -1,8 +1,11 @@
 import Phaser from 'phaser';
-import { FLOW } from '../config/index.js';
+import { DEBUG, FLOW } from '../config/index.js';
 import { onLayout, placeText } from '../layout/manager.js';
 import { MANIFEST } from '../assets/manifest.js';
 import { AVAILABLE_FILES } from '../assets/available.js';
+import { AVAILABLE_SOUNDS } from '../audio/available.js';
+import Sfx from '../audio/Sfx.js';
+import { AUDIO } from '../config/audio.js';
 import { createPlaceholder } from '../assets/placeholders.js';
 import { migrateBests } from '../match/bests.js';
 import fontUrl from '../assets/fonts/Silkscreen-Regular.ttf?url';
@@ -25,6 +28,11 @@ export default class PreloadScene extends Phaser.Scene {
       const { frameWidth, frameHeight } = entry;
       if (entry.type === 'spritesheet') this.load.spritesheet(entry.key, url, { frameWidth, frameHeight });
       else this.load.image(entry.key, url);
+    }
+    // Every configured sound whose WAV exists; the rest stay silent (SA-16).
+    for (const slug of Object.keys(AUDIO.sounds)) {
+      const url = AVAILABLE_SOUNDS[slug];
+      if (url) this.load.audio(slug, url);
     }
   }
 
@@ -65,8 +73,20 @@ export default class PreloadScene extends Phaser.Scene {
     if (import.meta.env.DEV && keys.length > 0) {
       console.warn(`[assets] ${keys.length} placeholder(s) in use (art not delivered yet): ${keys.join(', ')}`);
     }
+    this.createSfx();
     // Bests saved by 0.2.1 and earlier move into the Arcade key once (SA-32).
     migrateBests();
     this.scene.start('Title');
+  }
+
+  /** The game's one sound player, kept in the registry (`getSfx`). A sound that failed to load is missing. */
+  createSfx() {
+    const loaded = Object.keys(AUDIO.sounds).filter((slug) => this.cache.audio.exists(slug));
+    const sfx = new Sfx({ sound: this.sound, available: loaded, now: () => this.game.loop.time, log: DEBUG.enabled });
+    this.registry.set('sfx', sfx);
+    const missing = sfx.missing();
+    if (import.meta.env.DEV && missing.length > 0) {
+      console.warn(`[audio] ${missing.length} missing sound(s): ${missing.join(', ')}`);
+    }
   }
 }

@@ -1,5 +1,8 @@
 import Phaser from 'phaser';
 import { createRival, rivalInput } from '../ai/rival.js';
+import MatchAudio from '../audio/MatchAudio.js';
+import { bindMuteKey } from '../audio/muteKey.js';
+import { getSfx } from '../audio/Sfx.js';
 import { CONTROLS, DEBUG, DISPLAY, FLOW, RULES, VIEW } from '../config/index.js';
 import DebugKeys from '../debug/debugKeys.js';
 import { onLayout, placeText } from '../layout/manager.js';
@@ -208,6 +211,7 @@ export default class MatchScene extends Phaser.Scene {
       once((event) => this.keys.release(event.code)),
     );
     keyboard.on('keydown-ESC', () => this.openPause());
+    bindMuteKey(this);
 
     this.listenToTouch();
 
@@ -262,6 +266,8 @@ export default class MatchScene extends Phaser.Scene {
   startMatch() {
     const setup = nextMatch(this.run);
     this.begin(setup.seed, setup);
+    // Here, not in begin: tests and debug tools restart matches without it.
+    getSfx(this).play('match-start');
   }
 
   /**
@@ -299,6 +305,8 @@ export default class MatchScene extends Phaser.Scene {
       readRivalInput: bot ? (board, opponent) => rivalInput(bot, board, opponent) : undefined,
       onTick: (state, events, rivalEvents) => this.tick(state, events, rivalEvents),
     });
+    /** The match's sounds, from its events; it only reads. */
+    this.audio = new MatchAudio(getSfx(this), this.runner.state);
     this.view.show(this.runner.state);
     this.rivalView?.show(this.runner.rival);
     this.fx.reset(this.rival);
@@ -315,6 +323,7 @@ export default class MatchScene extends Phaser.Scene {
     this.fx.tick(sides);
     this.portraits.tick(sides);
     this.stats.add(events);
+    this.audio.tick(state, events, rivalEvents, this.runner.over ? (this.runner.outcome ?? 'over') : null);
     if (events.some(({ type }) => type === 'lock')) this.touch.lock();
     // The meter emptied (fired, or the match ended): nothing left to choose.
     if (this.keys.choice.open && !this.meterFull()) this.keys.closeChoice();
@@ -373,6 +382,7 @@ export default class MatchScene extends Phaser.Scene {
   openPause() {
     if (this.pauseOpen || this.finished) return;
     this.pauseOpen = true;
+    getSfx(this).play('pause');
     this.releaseInput();
     this.setBoardsVisible(false);
     this.scene.pause();

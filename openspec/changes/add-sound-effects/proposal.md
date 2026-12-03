@@ -15,7 +15,7 @@ Splat Attack is silent. Splats, chains, incoming gunk and the meter carry no sou
 - **Chains rise in pitch**: `chain` plays from chain step 2, one configured step higher each step, and `big-chain` plays when a chain of 4 or more ends.
 - **Flow and menu sounds**: match start, level up, pause, the end message (game over, win, lose, draw), NEW BEST on the result, button hover, forward and back. Keyboard shortcuts play the sound of the button they stand for.
 - **Mute**: the M key in every scene, and a SOUND ON / SOUND OFF toggle on the title and the pause screen (tappable in touch mode, both orientations). Remembered in `localStorage`; still works for the visit if storage is blocked.
-- **Debug key moves**: M filled the player's meter in dev builds. Fill-meter moves to K (player) and L (rival), freeing M for mute in every build.
+- **Debug key moves**: M filled the player's meter in dev builds. Fill-meter moves to I (player) and O (rival), freeing M for mute in every build.
 - Credits: README and `ART-LICENSE.md` say the sounds are original, made for the game.
 
 ## Capabilities

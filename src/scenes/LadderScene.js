@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { bindMuteKey } from '../audio/muteKey.js';
+import { getSfx } from '../audio/Sfx.js';
 import { DEBUG, FLOW, RIVALS } from '../config/index.js';
 import { onLayout, placeText } from '../layout/manager.js';
 import { storeRun } from '../match/bests.js';
@@ -59,6 +61,7 @@ export default class LadderScene extends Phaser.Scene {
       this.backButton.place(ladder.back);
     });
     addSceneLabel(this);
+    bindMuteKey(this);
 
     this.time.delayedCall(FLOW.ladderInputDelayMs, () => {
       this.ready = true;
@@ -139,6 +142,8 @@ export default class LadderScene extends Phaser.Scene {
   leave(key, data = undefined) {
     if (this.left) return;
     this.left = true;
+    // Back to the title is the back sound; anything else goes forward.
+    getSfx(this).play(key === 'Title' ? 'ui-back' : 'ui-click');
     this.scene.start(key, data);
   }
 }

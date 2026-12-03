@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { bindMuteKey } from '../audio/muteKey.js';
+import { getSfx } from '../audio/Sfx.js';
 import { DEBUG, FLOW } from '../config/index.js';
 import { storeRun } from '../match/bests.js';
 import { resultModel } from '../match/result.js';
@@ -83,6 +85,8 @@ export default class ResultScene extends Phaser.Scene {
       this.titleButton.place(result.title);
     });
     addSceneLabel(this);
+    bindMuteKey(this);
+    if (this.result.saved?.isNew) getSfx(this).play('new-best');
 
     this.time.delayedCall(FLOW.resultInputDelayMs, () => {
       this.ready = true;
@@ -139,6 +143,8 @@ export default class ResultScene extends Phaser.Scene {
   leave(key, data = undefined) {
     if (this.left) return;
     this.left = true;
+    // Back to the title is the back sound; anything else goes forward.
+    getSfx(this).play(key === 'Title' ? 'ui-back' : 'ui-click');
     this.scene.start(key, data);
   }
 }

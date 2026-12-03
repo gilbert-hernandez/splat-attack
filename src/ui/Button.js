@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { getSfx } from '../audio/Sfx.js';
 import { FLOW } from '../config/index.js';
 import PressRule from './pressRule.js';
 
@@ -7,7 +8,8 @@ const FRAMES = { normal: 0, hover: 1, pressed: 2 };
 
 /**
  * A menu button using the `ui_button` sheet. Acts when a press that began on it is released on it by
- * the same pointer; a cancelled touch never acts. Only the mouse hovers.
+ * the same pointer; a cancelled touch never acts. Only the mouse hovers, with a `ui-hover` tick. The
+ * scene's action plays the click sound, so keyboard shortcuts sound the same.
  */
 export default class Button extends Phaser.GameObjects.Container {
   /**
@@ -32,6 +34,7 @@ export default class Button extends Phaser.GameObjects.Container {
       onChange: () => this.refresh(),
     });
     this.once(Phaser.GameObjects.Events.DESTROY, () => this.press.destroy());
+    this.hovered = false;
     this.refresh();
   }
 
@@ -54,6 +57,9 @@ export default class Button extends Phaser.GameObjects.Container {
   }
 
   refresh() {
+    const { hover } = this.press;
+    if (hover && !this.hovered) getSfx(this.scene).play('ui-hover');
+    this.hovered = hover;
     const state = this.look;
     this.image.setFrame(FRAMES[state]);
     if (this.placeholder) this.image.setTint(FLOW.buttonTints[state]);

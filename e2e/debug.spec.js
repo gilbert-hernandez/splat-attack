@@ -124,10 +124,10 @@ test('G and H send a row of gunk to each board, which drops by the normal rules'
   expect(problems).toEqual([]);
 });
 
-test('M and N fill each meter, and the Bomb board Bombs and splats its fallout', async ({ page }) => {
+test('I and O fill each meter, and the Bomb board Bombs and splats its fallout', async ({ page }) => {
   const problems = await openGame(page);
   await startStopped(page, 'ladder');
-  await press(page, 'KeyN');
+  await press(page, 'KeyO');
   const meters = () =>
     page.evaluate(() => {
       const { runner } = /** @type {any} */ (window.__GAME__.scene.getScene('Match'));
@@ -136,7 +136,7 @@ test('M and N fill each meter, and the Bomb board Bombs and splats its fallout',
   expect(await meters()).toEqual([0, 100, true]);
   // The bomb board is the fifth.
   for (let i = 0; i < 5; i++) await press(page, 'KeyB');
-  await press(page, 'KeyM');
+  await press(page, 'KeyI');
   expect((await meters())[0]).toBe(100);
   const before = (await matchState(page)).grid.filter(Boolean).length;
   await advance(page, 1, 64);
@@ -193,8 +193,8 @@ test('debug keys do nothing while paused', async ({ page }) => {
     'KeyF',
     'KeyG',
     'KeyH',
-    'KeyM',
-    'KeyN',
+    'KeyI',
+    'KeyO',
     'KeyV',
     'KeyW',
     'KeyR',

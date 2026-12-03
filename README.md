@@ -93,9 +93,18 @@ Bests follow **Arcade Scores v1**, the contract every Arcade game uses (`docs/hi
 
 `npm run sim -- --scores` plays whole runs with two bots (rival 3 and rival 5 profiles, variety off) on 20 seeds per mode (`--quick`: 4) and prints each mode's highest score and points per second. A match is cut after 20 minutes and a Ladder run after 15 matches; a run cut mid-match counts the points it had reached. Arcade's `max_per_second` and `max_score` for Splat Attack come from it, with headroom.
 
+### Sound
+
+27 sound effects, listed with their triggers in [ASSETS.md](ASSETS.md#sound-effects-sa-16); no music yet. Each is a ZzFX preset made with the arcade-sfx MCP: the source library is `assets-src/sfx/splat-attack.sfx.json` (import it into Arcade's `/sfx` to listen or retune), exported as one WAV per slug into `src/assets/sfx/`. Volumes, throttles, the chain pitch step and the master volume are in `src/config/audio.js`.
+
+- `src/audio/Sfx.js` plays by slug and never throws: unknown, missing, muted, throttled sounds and sounds asked for before the browser unlocks audio (the first tap, click or key of a visit) play nothing. A missing WAV gives one dev console warning.
+- `src/audio/MatchAudio.js` turns each tick's engine events into sounds. It only reads, so sound can't change a match or a replay. Only the player's board makes gameplay sounds; the rival is heard only when its gunk comes at the player. Moves and turns have no event, so it compares the falling pair with the last tick's.
+- M mutes in every scene, and so does the SOUND ON / SOUND OFF toggle on the title and pause screens. The choice is kept in `splat-attack:muted` (a blocked storage still mutes for the visit).
+- Dev builds keep the last slugs played in the player's `recent` list, for the browser tests.
+
 ### Match and view
 
-Controls: A/D or ←/→ move, S or ↓ soft drop, Q/Z and E/X rotate, Space opens the meter choice, Esc pauses.
+Controls: A/D or ←/→ move, S or ↓ soft drop, Q/Z and E/X rotate, Space opens the meter choice, Esc pauses, M mutes.
 
 The meter choice (`src/match/input.js`) opens only with a full meter. While it's open, A, ←, Q and Z pick Rinse and D, →, E and X pick Bomb; Space closes it. The match keeps running: the pair falls and soft drop works, but moves and rotations from keys, gestures and buttons are held back, and keys already down stay spent until pressed again. It closes by itself after `CONTROLS.choiceTicks` (2 s), on pause or rotation, and once the meter isn't full. A panel names the options, Rinse dims with nothing pending, and the Bomb's 3×3 target is outlined on the board. Keys, repeat and clock settings are in `src/config/input.js`; drawing settings are in `src/config/view.js`.
 
@@ -141,7 +150,7 @@ In a match, dev builds only (`src/debug/`, keys in `src/config/display.js`):
 | `.`        | Freezes and steps one tick                                                                              |
 | `F`        | Fast-forward (8×) on or off                                                                             |
 | `G` / `H`  | Sends a row of gunk to the player / the rival (`H` in Ladder only)                                      |
-| `M` / `N`  | Fills the player's / the rival's meter and clears its refill limit (`N` in Ladder only)                 |
+| `I` / `O`  | Fills the player's / the rival's meter and clears its refill limit (`O` in Ladder only)                 |
 | `V`        | Starts a new match against the next Ladder rival, on a new seed (Ladder only)                           |
 | `W`        | Wins a Ladder match: the rival's board tops out                                                         |
 | `R`        | Forces the end: the player's board tops out                                                             |
@@ -169,13 +178,16 @@ src/config/                tunables (rules.js: the ones that affect results)
 src/core/                  the rules engine: pure, deterministic, no Phaser
 src/ai/                    the CPU rivals and the sparring rival (pure, like the engine)
 src/match/                 tick runner, keyboard and touch input, stats
-src/ui/                    buttons, how they handle presses, and the input mode
+src/ui/                    buttons, the sound toggle, how they handle presses, and the input mode
+src/audio/                 the sound player, mute, and the match's sounds
 src/debug/                 debug keys and boards (dev builds)
 src/layout/                screen size and where everything goes
 src/view/                  board models (pure) and drawing
 src/assets/manifest.js     every graphic, plus validate()
 src/assets/placeholders.js generated stand-ins for missing art
 src/assets/img/            david's PNGs go here
+src/assets/sfx/            the sound effects (WAVs exported from assets-src/sfx/)
+assets-src/sfx/            the sound effects' source library and exported pack
 src/scenes/                Boot → Preload → Title → ModeSelect → Match (+ UI), Pause, Result
 tests/                     unit tests
 e2e/                       browser tests
@@ -217,4 +229,4 @@ Tracked in the Vikunja project **Splat Attack** (`SA`). One Dev ticket = one Ope
 
 ## License
 
-Code is under the [MIT License](LICENSE). Artwork is copyright its artist, david, all rights reserved: see [ART-LICENSE.md](ART-LICENSE.md).
+Code is under the [MIT License](LICENSE). Artwork is copyright its artist, david, all rights reserved: see [ART-LICENSE.md](ART-LICENSE.md). The sound effects are original, made for the game, and under the MIT License like the code (see ART-LICENSE.md).

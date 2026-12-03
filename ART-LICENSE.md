@@ -11,3 +11,7 @@ The promo images in `art/promo/` (social preview and Arcade thumbnail) are artwo
 ## Font
 
 The game font, **Silkscreen** by Jason Kottke (Copyright 2001 The Silkscreen Project Authors), is in `src/assets/fonts/Silkscreen-Regular.ttf`. It is licensed under the **SIL Open Font License 1.1**, not the MIT License or the artwork terms above. The full licence text is in [`src/assets/fonts/OFL.txt`](src/assets/fonts/OFL.txt).
+
+## Sound effects
+
+The 27 sound effects in `src/assets/sfx/` are original, made for Splat Attack as ZzFX presets with the arcade-sfx MCP; their source library and exported pack are in `assets-src/sfx/`. They are not artwork: like the code, they are under the [MIT License](LICENSE). The ZzFX synthesizer that renders them is MIT-licensed too.

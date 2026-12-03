@@ -19,6 +19,8 @@ export const LAYOUT = {
       start: { x: 480, y: 330, size: 18 },
       hint: { x: 480, y: 460, size: 14 },
       version: { x: 8, bottom: 8, size: 14 },
+      // The SOUND ON/OFF toggle: `originX` 1 puts its right edge at x; `pad` widens its tap area.
+      sound: { x: 948, y: 20, size: 14, originX: 1, pad: 8 },
     },
     // Each mode's best sits under its button.
     modeSelect: {
@@ -43,6 +45,7 @@ export const LAYOUT = {
       heading: { x: 480, y: 160, size: 40 },
       resume: { x: 480, y: 260, size: 18 },
       quit: { x: 480, y: 330, size: 18 },
+      sound: { x: 480, y: 400, size: 18, originX: 0.5, pad: 8 },
     },
     // The result: heading, mode and rival, the total, then the best (or the next rival). Below, rows
     // of a label at `labelX` and a value ending at `valueX`: the breakdown on the left, stats on the right.
@@ -102,6 +105,7 @@ export const LAYOUT = {
         start: { size: 21 },
         hint: { size: 21, wrap: 720 },
         version: { size: 21 },
+        sound: { size: 21, pad: 32 },
       },
       modeSelect: {
         ladder: { size: 21 },
@@ -110,7 +114,7 @@ export const LAYOUT = {
         endlessBest: { size: 21 },
         back: { size: 21 },
       },
-      pause: { resume: { size: 21 }, quit: { size: 21 } },
+      pause: { resume: { size: 21 }, quit: { size: 21 }, sound: { size: 21, pad: 32 } },
       ladder: { info: { size: 21 }, start: { size: 21 }, back: { size: 21 } },
       result: {
         mode: { size: 21 },
@@ -187,6 +191,7 @@ export const LAYOUT = {
       start: { x: 180, y: 340, size: 18 },
       hint: { x: 180, y: 470, wrap: 336, size: 14 },
       version: { x: 8, bottom: 8, size: 14 },
+      sound: { x: 352, y: 20, size: 14, originX: 1, pad: 22 },
     },
     modeSelect: {
       heading: { x: 180, y: 150, size: 36 },
@@ -209,6 +214,7 @@ export const LAYOUT = {
       heading: { x: 180, y: 210, size: 40 },
       resume: { x: 180, y: 310, size: 18 },
       quit: { x: 180, y: 380, size: 18 },
+      sound: { x: 180, y: 450, size: 18, originX: 0.5, pad: 22 },
     },
     // One column: the stats follow the breakdown (`follow`), half a row below it.
     result: {

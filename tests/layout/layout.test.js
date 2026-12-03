@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOARD, FLOW, RIVALS, RULES, TEXT, VIEW } from '../../src/config/index.js';
+import { AUDIO, BOARD, FLOW, RIVALS, RULES, TEXT, VIEW } from '../../src/config/index.js';
 import { layoutFor, screenFor } from '../../src/layout/layout.js';
 import { rivalLabel } from '../../src/match/ladder.js';
 import { textWidth } from '../support/fontWidth.js';
@@ -222,13 +222,13 @@ describe('landscape pending gunk', () => {
   });
 });
 
-/** A layout without its text sizes and the result's places, which touch mode changes in landscape. */
+/** A layout without its text sizes, tap padding and the result's places, which touch mode changes in landscape. */
 function withoutText(layout) {
   const strip = (part) => {
     if (typeof part !== 'object' || part === null) return part;
     const out = {};
     for (const [key, value] of Object.entries(part))
-      if (!['size', 'wrap', 'spacing'].includes(key)) out[key] = strip(value);
+      if (!['size', 'wrap', 'spacing', 'pad'].includes(key)) out[key] = strip(value);
     return out;
   };
   const { result: _result, ui: _ui, ...rest } = layout;
@@ -289,9 +289,9 @@ describe('text is readable on the smallest windows', () => {
   // Every place that shows text, by part. The debug hint is for developers and exempt.
   const TEXTS = {
     preload: ['text'],
-    title: ['logo', 'start', 'hint', 'version'],
+    title: ['logo', 'start', 'hint', 'version', 'sound'],
     modeSelect: ['heading', 'ladder', 'ladderBest', 'endless', 'endlessBest', 'back'],
-    pause: ['heading', 'resume', 'quit'],
+    pause: ['heading', 'resume', 'quit', 'sound'],
     ladder: ['heading', 'info', 'start', 'back'],
     result: ['heading', 'mode', 'score', 'note', 'breakdown', 'stats', 'again', 'title'],
   };
@@ -561,6 +561,49 @@ describe('result', () => {
       const longest = Math.max(...rows.map((row) => textWidth(row, column.size)));
       expect(longest).toBeLessThanOrEqual(column.valueX - column.labelX);
       expect(column.spacing).toBeGreaterThanOrEqual(column.size);
+    }
+  });
+});
+
+describe('the sound toggle', () => {
+  const LOGOS = { ui_logo: [480, 160], ui_logo_portrait: [320, 112] };
+  const BUTTON = { width: 160, height: 48 };
+  const button = (b) => ({ x: b.x - BUTTON.width / 2, y: b.y - BUTTON.height / 2, ...BUTTON });
+  /** The toggle's text (its longer label) and its tap area, `pad` wider on every side. */
+  const toggle = ({ x, y, size, originX, pad }) => {
+    const width = Math.max(textWidth(AUDIO.toggle.off, size), textWidth(AUDIO.toggle.on, size));
+    const text = { x: x - width * originX, y: y - size / 2, width, height: size };
+    return { text, tap: { x: text.x - pad, y: text.y - pad, width: width + 2 * pad, height: size + 2 * pad } };
+  };
+  const layouts = [
+    ['landscape keyboard', landscape('keyboard')],
+    ['landscape touch', landscape('touch')],
+    ...[640, 780].map((h) => [`portrait ${h}`, portrait(h, 'touch')]),
+  ];
+
+  it.each(layouts)('%s: on screen and clear of the title and pause', (_name, /** @type {any} */ layout) => {
+    const { title, pause, screen } = layout;
+    const [lw, lh] = LOGOS[title.logo.key];
+    const logo = { x: title.logo.x - lw / 2, y: title.logo.y - lh / 2, width: lw, height: lh };
+    const onTitle = toggle(title.sound);
+    expect(inside(onTitle.text, { x: 0, y: 0, ...screen })).toBe(true);
+    expect(apart(onTitle.tap, logo), 'logo').toBe(true);
+    expect(apart(onTitle.tap, button(title.start)), 'start').toBe(true);
+    const onPause = toggle(pause.sound);
+    expect(inside(onPause.text, { x: 0, y: 0, ...screen })).toBe(true);
+    for (const name of ['resume', 'quit']) expect(apart(onPause.tap, button(pause[name])), name).toBe(true);
+  });
+
+  it.each([
+    [375, 553],
+    [568, 320],
+  ])('has a tap area of at least 48 CSS px at %ix%i in touch mode', (w, h) => {
+    const screen = screenFor(w, h);
+    const scale = Math.min(w / screen.width, h / screen.height);
+    const layout = layoutFor(screen, 'touch');
+    for (const place of ['title', 'pause']) {
+      const { tap } = toggle(layout[place].sound);
+      expect(Math.min(tap.width, tap.height) * scale, place).toBeGreaterThanOrEqual(48);
     }
   });
 });

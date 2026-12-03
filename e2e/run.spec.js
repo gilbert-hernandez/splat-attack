@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { FLOW } from '../src/config/flow.js';
 import { RULES_VERSION } from '../src/config/rules.js';
-import { clickButton, openGame, openPause, startMatch, waitForScene, waitFrames } from './support.js';
+import { clickButton, openGame, openPause, startMatch, waitForScene, waitFrames, intoMatch } from './support.js';
 
 // Ladder runs and Endless runs: the run carries on after a win and ends on a loss, the result shows
 // the run, records are kept and verify in the page, and bests survive blocked storage.
@@ -52,7 +52,7 @@ async function dropToEnd(page) {
 
 async function playAgain(page) {
   await page.keyboard.press('Enter');
-  await waitForScene(page, 'UI');
+  await intoMatch(page);
   await waitFrames(page);
 }
 
@@ -64,10 +64,10 @@ test('a Ladder win shows the breakdown and the run goes on to rival 2 with its s
   await forceEnd(page, 'KeyW');
   const texts = await resultTexts(page);
   expect(texts).toContain('WIN');
-  expect(texts).toContain('WIN · L1 · RIVAL 1 · ROOKIE');
+  expect(texts).toContain('WIN · L1 · DOT · ROOKIE');
   expect(texts.some((t) => /^MATCH [\d,]+$/.test(t))).toBe(true);
   for (const label of ['SPLATS', 'GUNK', 'SPEED BONUS', 'CLEAN BONUS', 'RUN SO FAR']) expect(texts).toContain(label);
-  expect(texts).toContain('NEXT: L1 · RIVAL 2 · RUSHER');
+  expect(texts).toContain('NEXT: L1 · VEX · RUSHER');
   expect(await mainButton(page)).toBe('NEXT RIVAL');
   const after = await runState(page);
   expect(after).toMatchObject({ rival: 2, lap: 1, matches: 1, end: null });
@@ -77,7 +77,7 @@ test('a Ladder win shows the breakdown and the run goes on to rival 2 with its s
   await playAgain(page);
   expect(await runState(page)).toMatchObject({ rival: 2, lap: 1, matches: 1, score: after.score });
   expect(await page.evaluate(() => /** @type {any} */ (window.__GAME__.scene.getScene('Match')).rivalText.text)).toBe(
-    'L1 · RIVAL 2 · RUSHER',
+    'L1 · VEX · RUSHER',
   );
   expect(problems).toEqual([]);
 });
@@ -90,7 +90,7 @@ test('a Ladder loss ends the run, and playing again starts a new one at rival 1'
   await forceEnd(page, 'KeyR');
   const texts = await resultTexts(page);
   expect(texts).toContain('RUN OVER');
-  expect(texts).toContain('LOSS · L1 · RIVAL 2 · RUSHER');
+  expect(texts).toContain('LOSS · L1 · VEX · RUSHER');
   const ended = await runState(page);
   expect(ended).toMatchObject({ end: 'loss', matches: 2 });
   expect(texts).toContain(`RUN ${score(ended.score)}`);
@@ -185,7 +185,7 @@ test('beating the last rival names the next lap', async ({ page }) => {
     if (rival < 5) await playAgain(page);
   }
   const texts = await resultTexts(page);
-  expect(texts).toContain('NEW LAP! L2 · RIVAL 1 · ROOKIE');
+  expect(texts).toContain('NEW LAP! L2 · DOT · ROOKIE');
   expect(await mainButton(page)).toBe('NEXT RIVAL');
   await playAgain(page);
   expect(await runState(page)).toMatchObject({ rival: 1, lap: 2, matches: 5 });

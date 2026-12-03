@@ -15,8 +15,8 @@ export default class ModeSelectScene extends Phaser.Scene {
     const heading = this.add
       .text(0, 0, 'CHOOSE A MODE', { fontFamily: FLOW.fontFamily, fontSize: '36px' })
       .setOrigin(0.5);
-    // Each choice starts a new run: Ladder at lap 1 against the first rival.
-    const pick = (mode) => () => this.scene.start('Match', { mode });
+    // Each choice starts a new run: Ladder at lap 1 against the first rival, through the ladder screen.
+    const pick = (mode) => () => this.scene.start(mode === 'ladder' ? 'Ladder' : 'Match', { mode });
     this.ladderButton = new Button(this, FLOW.modes.ladder, pick('ladder'));
     this.endlessButton = new Button(this, FLOW.modes.endless, pick('endless'));
     this.backButton = new Button(this, 'BACK', () => this.scene.start('Title'));

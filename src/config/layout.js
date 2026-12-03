@@ -29,6 +29,16 @@ export const LAYOUT = {
       endlessBest: { x: 480, y: 350, size: 16 },
       back: { x: 480, y: 430, size: 18 },
     },
+    // The ladder screen: the map at 1× (its windows from david's notes, in map pixels, not shifted like y: the first
+    // window's top-left and the step to the next), the lap and next rival, then the buttons.
+    ladder: {
+      heading: { x: 480, y: 48, size: 32 },
+      map: { x: 480, y: 250, key: 'ui_ladder' },
+      windows: { left: 24, top: 108, dx: 74, dy: 0, size: 56 },
+      info: { x: 480, y: 428, size: 18 },
+      start: { x: 390, y: 490, size: 18 },
+      back: { x: 570, y: 490, size: 18 },
+    },
     pause: {
       heading: { x: 480, y: 160, size: 40 },
       resume: { x: 480, y: 260, size: 18 },
@@ -61,15 +71,21 @@ export const LAYOUT = {
         // The meter choice's panel (its center), over the top of the player's board.
         choice: { x: 176, y: 140 },
         // The rival's name, centered in this box above its pending gunk.
-        rivalLabel: { x: 664, y: 36, width: 240, height: 24, size: 16, format: 'long' },
+        rivalLabel: { x: 664, y: 36, width: 240, height: 24, size: 15, format: 'long' },
+        // Kit and the rival (SA-22, 96×96 art), side by side in the middle column under the HUD.
+        portraitPlayer: { x: 404, y: 300, width: 96, height: 96, scale: 1 },
+        portraitRival: { x: 540, y: 300, width: 96, height: 96, scale: 1 },
       },
       endless: {
         player: { x: 368, y: 100, scale: 1, next: { x: 608, y: 100, spacing: 104 } },
         gameOver: { x: 480, y: 270 },
+        // Kit at 2×, in the free left column under the HUD.
+        portraitPlayer: { x: 136, y: 230, width: 192, height: 192, scale: 2 },
         meterPlayer: { x: 380, y: 500, width: 200, height: 16 },
         choice: { x: 480, y: 140 },
       },
-      debugHint: { x: 480, bottom: 12 },
+      // Developers only: small enough to fit on one line in Silkscreen.
+      debugHint: { x: 480, bottom: 12, size: 11 },
       // In the outer 120 px of each side.
       buttons: {
         pause: { x: 852, y: 16, width: 96, height: 96 },
@@ -95,10 +111,11 @@ export const LAYOUT = {
         back: { size: 21 },
       },
       pause: { resume: { size: 21 }, quit: { size: 21 } },
+      ladder: { info: { size: 21 }, start: { size: 21 }, back: { size: 21 } },
       result: {
         mode: { size: 21 },
         note: { size: 21 },
-        breakdown: { spacing: 26, size: 21 },
+        breakdown: { labelX: 132, valueX: 462, spacing: 26, size: 21 },
         stats: { spacing: 26, size: 21 },
         again: { y: 460, size: 21 },
         title: { y: 460, size: 21 },
@@ -107,11 +124,11 @@ export const LAYOUT = {
       ui: {
         ladder: {
           panel: { x: 136, y: 4, width: 224, height: 56 },
-          score: { x: 136, y: 8, width: 224, height: 48, size: 36 },
-          mode: { x: 448, y: 100, width: 136, height: 24, size: 21 },
-          level: { x: 448, y: 132, width: 136, height: 24, size: 21 },
-          match: { x: 448, y: 172, width: 136, height: 52, size: 21, stack: true },
-          best: { x: 448, y: 236, width: 136, height: 52, size: 21, stack: true },
+          score: { x: 136, y: 8, width: 224, height: 48, size: 32 },
+          mode: { x: 440, y: 100, width: 152, height: 24, size: 21 },
+          level: { x: 440, y: 132, width: 152, height: 24, size: 21 },
+          match: { x: 440, y: 172, width: 152, height: 52, size: 21, stack: true },
+          best: { x: 440, y: 236, width: 152, height: 52, size: 21, stack: true },
           chain: { x: 136, y: 180, width: 224, height: 40, size: 28 },
         },
         endless: {
@@ -130,7 +147,10 @@ export const LAYOUT = {
           meterPlayer: { x: 148, y: 500, width: 200, height: 16 },
           meterRival: { x: 612, y: 500, width: 200, height: 16 },
           choice: { x: 248, y: 140 },
-          rivalLabel: { x: 572, y: 36, width: 280, height: 24, size: 19, format: 'long' },
+          rivalLabel: { x: 572, y: 36, width: 280, height: 24, size: 17, format: 'long' },
+          // Only 136 px are free between the next boxes and the rival's board, so they stack.
+          portraitPlayer: { x: 464, y: 292, width: 96, height: 96, scale: 1 },
+          portraitRival: { x: 464, y: 396, width: 96, height: 96, scale: 1 },
         },
       },
     },
@@ -140,7 +160,7 @@ export const LAYOUT = {
     ui: {
       ladder: {
         panel: { x: 64, y: 4, width: 224, height: 56 },
-        score: { x: 64, y: 8, width: 224, height: 48, size: 36 },
+        score: { x: 64, y: 8, width: 224, height: 48, size: 32 },
         mode: { x: 384, y: 100, width: 264, height: 24, size: 20 },
         match: { x: 384, y: 140, width: 264, height: 24, size: 18 },
         level: { x: 384, y: 172, width: 264, height: 24, size: 18 },
@@ -149,7 +169,7 @@ export const LAYOUT = {
       },
       endless: {
         panel: { x: 368, y: 4, width: 224, height: 56 },
-        score: { x: 368, y: 8, width: 224, height: 48, size: 36 },
+        score: { x: 368, y: 8, width: 224, height: 48, size: 32 },
         mode: { x: 120, y: 100, width: 220, height: 24, size: 20 },
         level: { x: 120, y: 140, width: 220, height: 24, size: 18 },
         best: { x: 120, y: 172, width: 220, height: 24, size: 18 },
@@ -175,6 +195,15 @@ export const LAYOUT = {
       endless: { x: 180, y: 350, size: 18 },
       endlessBest: { x: 180, y: 390, size: 16 },
       back: { x: 180, y: 470, size: 18 },
+    },
+    // Rival 1's window is at the bottom of the portrait map.
+    ladder: {
+      heading: { x: 180, y: 32, size: 28 },
+      map: { x: 180, y: 260, key: 'ui_ladder_portrait' },
+      windows: { left: 28, top: 324, dx: 0, dy: -72, size: 56 },
+      info: { x: 180, y: 488, size: 14, wrap: 336 },
+      start: { x: 92, y: 560, size: 18 },
+      back: { x: 268, y: 560, size: 18 },
     },
     pause: {
       heading: { x: 180, y: 210, size: 40 },
@@ -206,7 +235,7 @@ export const LAYOUT = {
         meterRival: { x: 244, y: 506, width: 112, height: 6 },
         choice: { x: 120, y: 130 },
         // The rival's short name, at the top of the rival's column, beside the player's gunk area.
-        rivalLabel: { x: 240, y: 56, width: 120, height: 28, size: 14, format: 'short' },
+        rivalLabel: { x: 232, y: 56, width: 128, height: 28, size: 14, format: 'short' },
       },
       endless: {
         player: { x: 32, y: 92, scale: 1, next: { x: 272, y: 84, spacing: 100 } },
@@ -218,7 +247,7 @@ export const LAYOUT = {
       // Space kept free. `hud` holds the ui texts; extra screen height goes to `touch`.
       areas: {
         hud: { x: 56, y: 0, width: 248, height: 56 },
-        gunk: { x: 0, y: 56, width: 240, height: 28 },
+        gunk: { x: 0, y: 56, width: 232, height: 28 },
         meter: { x: 8, y: 488, width: 200, height: 16 },
         touch: { x: 0, y: 512, width: 360, height: 120 },
       },
@@ -234,19 +263,19 @@ export const LAYOUT = {
     ui: {
       ladder: {
         panel: { x: 56, y: 0, width: 248, height: 56 },
-        mode: { x: 60, y: 2, width: 108, height: 16, size: 14, align: 'left' },
-        best: { x: 168, y: 2, width: 132, height: 16, size: 14, align: 'right' },
+        mode: { x: 60, y: 2, width: 88, height: 16, size: 14, align: 'left' },
+        best: { x: 148, y: 2, width: 152, height: 16, size: 14, align: 'right' },
         score: { x: 56, y: 18, width: 248, height: 24, size: 24 },
-        match: { x: 60, y: 42, width: 128, height: 14, size: 14, align: 'left' },
-        level: { x: 188, y: 42, width: 112, height: 14, size: 14, align: 'right' },
+        match: { x: 60, y: 42, width: 152, height: 14, size: 14, align: 'left' },
+        level: { x: 212, y: 42, width: 88, height: 14, size: 14, align: 'right' },
         chain: { x: 8, y: 164, width: 224, height: 36, size: 24 },
       },
       endless: {
         panel: { x: 56, y: 0, width: 248, height: 56 },
-        mode: { x: 60, y: 2, width: 108, height: 16, size: 14, align: 'left' },
-        best: { x: 168, y: 2, width: 132, height: 16, size: 14, align: 'right' },
+        mode: { x: 60, y: 2, width: 88, height: 16, size: 14, align: 'left' },
+        best: { x: 148, y: 2, width: 152, height: 16, size: 14, align: 'right' },
         score: { x: 56, y: 18, width: 248, height: 24, size: 24 },
-        level: { x: 188, y: 42, width: 112, height: 14, size: 14, align: 'right' },
+        level: { x: 212, y: 42, width: 88, height: 14, size: 14, align: 'right' },
         chain: { x: 32, y: 164, width: 224, height: 36, size: 24 },
       },
     },

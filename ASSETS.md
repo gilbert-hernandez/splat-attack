@@ -169,3 +169,15 @@ For phones held upright, where the game is 360 wide and 640 to 780 tall. Reuse t
 | SA-30  | `sa_ui_touch_ccw.png`             | 48×48   | 1      | Rotate counterclockwise; reads without text                    |
 | SA-30  | `sa_ui_touch_pause.png`           | 48×48   | 1      | Pause; shown alone, without the button                         |
 | SA-30  | `sa_ui_touch_meter.png`           | 48×48   | 1      | Meter move (used from SA-9)                                    |
+
+## How the game places the art
+
+Notes from david's deliveries, which the game follows (SA-14):
+
+- **Board frames** are drawn over the board at (boardX − 8, boardY − 8), at the board's scale.
+- **Meter:** the fill is drawn _under_ the frame, 2 px in from its top-left, and cropped from the right as the meter empties. Where a meter is shorter than 16 px (the rival's in portrait), only the fill is shown.
+- **Next box:** the pair's blobs sit at (16, 14) and (16, 46) inside the box.
+- **Ladder map:** five 56×56 transparent windows. Landscape: x = 24 + 74·i, y = 108. Portrait: x = 28, y = 324 − 72·(n − 1), with rival 1 at the bottom. The game cuts each rival's face from frame 0 of its idle strip.
+- **Score panel and result panels** are stretched to their layout boxes with nine-slice scaling: corners and edges keep their size, the middle stretches. Keep the stripe within the top 16 px, the corner splat within the bottom-right 48×48, and the middle plain (no row guides or dividers): the game draws its own rows.
+- **Portraits** are drawn facing as delivered and never flipped. Kit faces right, the rivals face left.
+- **FX:** burst, attack and Bomb are tinted by the game (blob or painter color). The attack glob is flipped for attacks going left.

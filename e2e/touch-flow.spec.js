@@ -19,6 +19,13 @@ async function tap(page, finger, sceneKey, name) {
   await finger.lift();
 }
 
+/** On the ladder screen, once it takes touches, taps START. */
+async function tapLadderStart(page, finger) {
+  await waitForScene(page, 'Ladder');
+  await page.waitForFunction(() => /** @type {any} */ (window.__GAME__.scene.getScene('Ladder')).ready);
+  await tap(page, finger, 'Ladder', 'startButton');
+}
+
 /** Ends the running match at once and waits until the result takes touches. */
 async function finishMatch(page) {
   await page.evaluate(() => {
@@ -48,6 +55,7 @@ for (const size of [
       await waitForScene(page, 'ModeSelect');
       await waitFrames(page);
       await tap(page, finger, 'ModeSelect', `${mode}Button`);
+      if (mode === 'ladder') await tapLadderStart(page, finger);
       await waitForScene(page, 'UI');
       await waitFrames(page);
       expect(await page.evaluate(() => /** @type {any} */ (window.__GAME__.scene.getScene('Match')).mode)).toBe(mode);
@@ -61,6 +69,7 @@ for (const size of [
       const first = await seed(page);
       await finishMatch(page);
       await tap(page, finger, 'Result', 'againButton');
+      if (mode === 'ladder') await tapLadderStart(page, finger);
       await waitForScene(page, 'UI');
       await waitFrames(page);
       expect(await seed(page)).not.toBe(first);
@@ -106,12 +115,14 @@ for (const size of [
     await waitForScene(page, 'ModeSelect');
     await waitFrames(page);
     await tap(page, finger, 'ModeSelect', 'ladderButton');
+    await tapLadderStart(page, finger);
     await waitForScene(page, 'UI');
     await waitFrames(page);
 
     await winMatch(page);
     expect(await mainButton(page)).toBe('NEXT RIVAL');
     await tap(page, finger, 'Result', 'againButton');
+    await tapLadderStart(page, finger);
     await waitForScene(page, 'UI');
     await waitFrames(page);
     expect(await run(page)).toMatchObject({ rival: 2, lap: 1, matches: 1, end: null });
@@ -119,6 +130,7 @@ for (const size of [
     await finishMatch(page);
     expect(await mainButton(page)).toBe('PLAY AGAIN');
     await tap(page, finger, 'Result', 'againButton');
+    await tapLadderStart(page, finger);
     await waitForScene(page, 'UI');
     await waitFrames(page);
     expect(await run(page)).toMatchObject({ rival: 1, lap: 1, matches: 0, end: null });

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BOARD, FLOW, RIVALS, RULES, TEXT, VIEW } from '../../src/config/index.js';
 import { layoutFor, screenFor } from '../../src/layout/layout.js';
 import { rivalLabel } from '../../src/match/ladder.js';
+import { textWidth } from '../support/fontWidth.js';
 
 describe('screenFor', () => {
   it.each([
@@ -137,16 +138,48 @@ it('layouts never change the configuration', () => {
 describe('landscape match in touch mode', () => {
   it.each(['ladder', 'endless'])('%s: nothing overlaps or leaves the screen', (mode) => {
     const all = expectApart(landscape('touch'), mode);
-    expect(Object.keys(all)).toHaveLength(mode === 'ladder' ? 20 : 14);
+    expect(Object.keys(all)).toHaveLength(mode === 'ladder' ? 22 : 15);
+  });
+});
+
+describe('portraits', () => {
+  it.each(['ladder', 'endless'])('landscape keyboard %s: nothing overlaps or leaves the screen', (mode) => {
+    const all = expectApart(landscape('keyboard'), mode, false);
+    expect('portraitPlayer' in all).toBe(true);
+    expect('portraitRival' in all).toBe(mode === 'ladder');
+  });
+
+  it('are drawn at whole scales, as big as their boxes', () => {
+    for (const layout of [landscape('keyboard'), landscape('touch')]) {
+      for (const mode of ['ladder', 'endless']) {
+        for (const name of ['portraitPlayer', 'portraitRival']) {
+          const box = layout.match[mode][name];
+          if (!box) continue;
+          expect(Number.isInteger(box.scale), name).toBe(true);
+          expect([box.width, box.height]).toEqual([96 * box.scale, 96 * box.scale]);
+        }
+      }
+    }
+  });
+
+  it('have no place in portrait', () => {
+    for (const height of [640, 700, 780]) {
+      for (const input of ['keyboard', 'touch']) {
+        const { match } = portrait(height, input);
+        for (const mode of ['ladder', 'endless']) {
+          expect(match[mode].portraitPlayer).toBeUndefined();
+          expect(match[mode].portraitRival).toBeUndefined();
+        }
+      }
+    }
   });
 });
 
 describe('rival label', () => {
-  // Monospace glyphs are about 0.6 em wide.
   const fits = ({ width, height, size, format }) => {
     // Two-digit laps included.
-    const longest = Math.max(...RIVALS.map((r) => rivalLabel(r.number, format, 10).length));
-    return longest * size * 0.6 <= width && size <= height;
+    const longest = Math.max(...RIVALS.map((r) => textWidth(rivalLabel(r.number, format, 10), size)));
+    return longest <= width && size <= height;
   };
   const layouts = [
     ['landscape keyboard', landscape('keyboard')],
@@ -259,6 +292,7 @@ describe('text is readable on the smallest windows', () => {
     title: ['logo', 'start', 'hint', 'version'],
     modeSelect: ['heading', 'ladder', 'ladderBest', 'endless', 'endlessBest', 'back'],
     pause: ['heading', 'resume', 'quit'],
+    ladder: ['heading', 'info', 'start', 'back'],
     result: ['heading', 'mode', 'score', 'note', 'breakdown', 'stats', 'again', 'title'],
   };
   const HUD = {
@@ -347,10 +381,10 @@ describe('HUD', () => {
     mode: ['ENDLESS'],
     chain: ['CHAIN ×99'],
   };
-  /** Monospace glyphs are about 0.6 em wide; stacked readouts have a label line and a value line. */
+  /** Stacked readouts have a label line and a value line. */
   const fits = (name, { width, height, size, stack }) => {
     const lines = stack ? LONGEST[name].slice(1) : LONGEST[name].slice(0, 1);
-    return lines.every((line) => line.length * size * 0.6 <= width) && size * (stack ? 2 : 1) <= height;
+    return lines.every((line) => textWidth(line, size) <= width) && size * (stack ? 2 : 1) <= height;
   };
 
   it.each(layouts)('%s: every readout fits its box', (_name, /** @type {any} */ layout) => {
@@ -381,6 +415,69 @@ describe('HUD', () => {
   });
 });
 
+describe('ladder screen', () => {
+  const layouts = [
+    ['landscape keyboard', landscape('keyboard')],
+    ['landscape touch', landscape('touch')],
+    ...[640, 700, 780].flatMap((h) => [
+      [`portrait ${h} keyboard`, portrait(h, 'keyboard')],
+      [`portrait ${h} touch`, portrait(h, 'touch')],
+    ]),
+  ];
+  const MAPS = { ui_ladder: [400, 300], ui_ladder_portrait: [340, 400] };
+  const BUTTON = { width: 160, height: 48 };
+  const infos = RIVALS.map((r) =>
+    FLOW.ladder.info.replace('{lap}', '10').replace('{name}', r.name).replace('{style}', r.style),
+  );
+
+  it.each(layouts)(
+    '%s: the map, its windows, the info and the buttons fit without overlaps',
+    (_name, /** @type {any} */ layout) => {
+      const { ladder, screen } = layout;
+      const [mw, mh] = MAPS[ladder.map.key];
+      const map = { x: ladder.map.x - mw / 2, y: ladder.map.y - mh / 2, width: mw, height: mh };
+      // Whole pixels, so the map and the faces in it stay crisp.
+      expect([map.x, map.y].every(Number.isInteger)).toBe(true);
+      const { windows } = ladder;
+      for (let i = 0; i < RIVALS.length; i++) {
+        const w = {
+          x: windows.left + windows.dx * i,
+          y: windows.top + windows.dy * i,
+          width: windows.size,
+          height: windows.size,
+        };
+        expect(inside(w, { x: 0, y: 0, width: mw, height: mh }), `window ${i + 1}`).toBe(true);
+      }
+      const longestInfo = Math.max(...infos.map((info) => textWidth(info, ladder.info.size)));
+      const infoWidth = Math.min(longestInfo, ladder.info.wrap || Infinity);
+      const infoLines = ladder.info.wrap ? Math.ceil(longestInfo / ladder.info.wrap) : 1;
+      const rects = {
+        heading: {
+          x: ladder.heading.x - 50,
+          y: ladder.heading.y - ladder.heading.size / 2,
+          width: 100,
+          height: ladder.heading.size,
+        },
+        map,
+        info: {
+          x: ladder.info.x - infoWidth / 2,
+          y: ladder.info.y - (infoLines * ladder.info.size) / 2,
+          width: infoWidth,
+          height: infoLines * ladder.info.size,
+        },
+        start: { x: ladder.start.x - BUTTON.width / 2, y: ladder.start.y - BUTTON.height / 2, ...BUTTON },
+        back: { x: ladder.back.x - BUTTON.width / 2, y: ladder.back.y - BUTTON.height / 2, ...BUTTON },
+      };
+      for (const [name, r] of Object.entries(rects)) {
+        expect(inside(r, { x: 0, y: 0, width: screen.width, height: screen.height }), name).toBe(true);
+        for (const [other, o] of Object.entries(rects)) {
+          if (other !== name) expect(apart(r, o), `${name} and ${other}`).toBe(true);
+        }
+      }
+    },
+  );
+});
+
 describe('result', () => {
   const layouts = [
     ['landscape keyboard', landscape('keyboard')],
@@ -391,31 +488,41 @@ describe('result', () => {
     ]),
   ];
   const words = FLOW.result;
-  const longestRival = (format) => Math.max(...RIVALS.map((r) => rivalLabel(r.number, format, 10).length));
+  const labels = (format) => RIVALS.map((r) => rivalLabel(r.number, format, 10));
   // Rows on each side for a Ladder win, a Ladder run over and Endless.
   const CASES = [
     { breakdown: 5, stats: 5 },
     { breakdown: 4, stats: 7 },
     { breakdown: 1, stats: 4 },
   ];
-  const LABELS = [words.splats, words.gunk, words.speed, words.clean, words.runSoFar, words.level, words.pairs, words.longestChain, words.gunkSent, words.time, words.rivalsBeaten, words.reached]; // prettier-ignore
+  const BREAKDOWN = [words.splats, words.gunk, words.speed, words.clean, words.runSoFar].map((l) => `${l} 99,999,999`);
+  const STATS = [
+    `${words.level} 99`,
+    `${words.pairs} 99,999`,
+    `${words.longestChain} 99`,
+    `${words.gunkSent} 99,999`,
+    `${words.time} 99:59:59`,
+    `${words.rivalsBeaten} 999`,
+    `${words.reached} ${words.reachedValue.replace('{lap}', '10').replace('{number}', '5')}`,
+  ];
   const BUTTON = { width: 160, height: 48 };
-  const glyph = (size) => size * 0.6;
 
   /** The result's rectangles for one case. */
   function resultRects(result, rows) {
     const { format } = result.mode;
-    const centered = (place, chars) => ({
-      x: place.x - (chars * glyph(place.size)) / 2,
-      y: place.y - place.size / 2,
-      width: chars * glyph(place.size),
-      height: place.size,
-    });
+    /** A centered line as wide as the widest of `texts`. */
+    const centered = (place, texts) => {
+      const width = Math.max(...texts.map((t) => textWidth(t, place.size)));
+      return { x: place.x - width / 2, y: place.y - place.size / 2, width, height: place.size };
+    };
     const out = {
-      heading: centered(result.heading, words.gameOver.length),
-      mode: centered(result.mode, `${FLOW.outcomes.draw} · `.length + longestRival(format)),
-      score: centered(result.score, `${words.matchTotal} 9,999,999`.length),
-      note: centered(result.note, Math.max(`${words.newBest} 99,999,999`.length, words.newLap.length - 7 + longestRival(format))), // prettier-ignore
+      heading: centered(result.heading, [words.gameOver]),
+      mode: centered(
+        result.mode,
+        labels(format).map((l) => `${FLOW.outcomes.draw} · ${l}`),
+      ),
+      score: centered(result.score, [`${words.matchTotal} 9,999,999`]),
+      note: centered(result.note, [`${words.newBest} 99,999,999`, ...labels(format).map((l) => words.newLap.replace('{label}', l))]), // prettier-ignore
       again: { x: result.again.x - BUTTON.width / 2, y: result.again.y - BUTTON.height / 2, ...BUTTON },
       title: { x: result.title.x - BUTTON.width / 2, y: result.title.y - BUTTON.height / 2, ...BUTTON },
     };
@@ -446,9 +553,13 @@ describe('result', () => {
   });
 
   it.each(layouts)('%s: the longest label and value fit a row', (_name, /** @type {any} */ layout) => {
-    for (const column of [layout.result.breakdown, layout.result.stats]) {
-      const longest = Math.max(...LABELS.map((l) => l.length)) + 1 + '99,999,999'.length;
-      expect(longest * glyph(column.size)).toBeLessThanOrEqual(column.valueX - column.labelX);
+    // Each column with its longest row: 8-digit points on the left, the longest stats on the right.
+    for (const [column, rows] of [
+      [layout.result.breakdown, BREAKDOWN],
+      [layout.result.stats, STATS],
+    ]) {
+      const longest = Math.max(...rows.map((row) => textWidth(row, column.size)));
+      expect(longest).toBeLessThanOrEqual(column.valueX - column.labelX);
       expect(column.spacing).toBeGreaterThanOrEqual(column.size);
     }
   });

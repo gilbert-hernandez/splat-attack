@@ -9,10 +9,11 @@ import { FLOW, RIVALS } from '../config/index.js';
  * @param {number} [lap] from 1
  */
 export function rivalLabel(rival, format = 'long', lap = 1) {
-  const { number, style } = RIVALS[rival - 1];
+  const { number, name, style } = RIVALS[rival - 1];
   return FLOW.rivalLabel[format]
     .replace('{lap}', String(lap))
     .replace('{number}', String(number))
+    .replace('{name}', name)
     .replace('{style}', style);
 }
 
@@ -27,4 +28,16 @@ export function rivalLabel(rival, format = 'long', lap = 1) {
 export function nextRivalLabel(run, entry, format = 'long') {
   if (run.mode !== 'ladder' || run.end !== null || run.rival === null) return null;
   return { label: rivalLabel(run.rival, format, run.lap), newLap: run.lap > entry.lap };
+}
+
+/**
+ * Where a Ladder run stands, for the ladder screen: its lap, the rival it meets next, and which
+ * rivals it has beaten in this lap. With no run yet, the first match of lap 1.
+ * @param {import('../run/run.js').Run | null | undefined} run
+ * @returns {{lap: number, next: number, beaten: boolean[]}}
+ */
+export function ladderModel(run) {
+  const lap = run?.lap ?? 1;
+  const next = run?.rival ?? 1;
+  return { lap, next, beaten: RIVALS.map((r) => r.number < next) };
 }

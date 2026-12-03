@@ -15,6 +15,9 @@ import BoardView from '../view/BoardView.js';
 import ChainView from '../view/ChainView.js';
 import MeterView from '../view/MeterView.js';
 import PendingView from '../view/PendingView.js';
+import { wallKey } from '../view/scenery.js';
+import FxView from '../view/FxView.js';
+import PortraitView from '../view/PortraitView.js';
 import { addSceneLabel } from './sceneLabel.js';
 
 // A match of a run: the runner advances the engine, the view draws it. Ladder is a versus match
@@ -42,15 +45,23 @@ export default class MatchScene extends Phaser.Scene {
 
   create() {
     const solo = this.mode === 'endless';
+    /** The wall behind everything; its rival and orientation pick the art. */
+    this.wall = this.add.image(0, 0, wallKey(this.mode, this.rival, 'landscape')).setDepth(VIEW.wallDepth);
+    /** @type {'landscape' | 'portrait'} */
+    this.orientation = 'landscape';
     this.view = new BoardView(this, { frameKey: 'board_frame_player', preview: true });
     this.rivalView = solo ? null : new BoardView(this, { frameKey: 'board_frame_rival' });
     this.pending = solo ? null : [new PendingView(this), new PendingView(this)];
+    this.fx = new FxView(this, { boards: [this.view, this.rivalView], pending: this.pending });
+    this.portraits = new PortraitView(this, !solo);
     this.meters = solo ? [new MeterView(this)] : [new MeterView(this), new MeterView(this)];
     this.chain = new ChainView(this);
     this.makeChoicePanel();
     this.rivalText = solo
       ? null
-      : this.add.text(0, 0, '', { fontFamily: FLOW.fontFamily, color: FLOW.textColor }).setOrigin(0.5);
+      : this.add
+          .text(0, 0, '', { fontFamily: FLOW.fontFamily, color: FLOW.textColor, ...FLOW.textStroke })
+          .setOrigin(0.5);
     this.gameOverText = this.add
       .text(0, 0, FLOW.endMessages.over, {
         fontFamily: FLOW.fontFamily,
@@ -133,8 +144,12 @@ export default class MatchScene extends Phaser.Scene {
   }
 
   /** @param {import('../layout/layout.js').Layout} layout */
-  place({ match, mode, ui }, rotated) {
+  place({ match, mode, ui, screen }, rotated) {
     const { player, gameOver, meterPlayer, choice } = match[this.mode];
+    this.orientation = screen.orientation;
+    // Centered, so a portrait screen shorter than the art crops its top and bottom equally.
+    this.wall.setPosition(screen.width / 2, screen.height / 2);
+    this.showWall();
     this.view.place(player);
     this.chain.place(ui[this.mode].chain);
     this.meters[0].place(meterPlayer);
@@ -150,6 +165,10 @@ export default class MatchScene extends Phaser.Scene {
     }
     this.pending?.[0].place(match.ladder.pendingPlayer);
     this.pending?.[1].place(match.ladder.pendingRival);
+    // The match may be paused, so nothing else would redraw the effects at their new places.
+    this.fx.draw();
+    const boxes = match[this.mode];
+    this.portraits.place([boxes.portraitPlayer, boxes.portraitRival]);
     this.gameOverText.setPosition(gameOver.x, gameOver.y);
     for (const [name, button] of Object.entries(this.buttons)) {
       button.place(match.buttons[name]);
@@ -158,6 +177,12 @@ export default class MatchScene extends Phaser.Scene {
     // Positions shift under the finger.
     this.touch.releaseAll();
     if (rotated) this.openPause();
+  }
+
+  /** The wall for this match's rival and the screen's orientation. */
+  showWall() {
+    const key = wallKey(this.mode, this.rival, this.orientation);
+    if (this.wall.texture.key !== key) this.wall.setTexture(key);
   }
 
   listen() {
@@ -251,6 +276,7 @@ export default class MatchScene extends Phaser.Scene {
     this.setup = { ...(setup ?? nextMatch(this.run)), seed };
     this.rival = this.setup.rival ?? 1;
     this.lap = this.setup.lap;
+    this.showWall();
     if (DEBUG.enabled) this.registry.set('run', this.run);
     this.releaseInput();
     this.debug?.reset();
@@ -275,6 +301,8 @@ export default class MatchScene extends Phaser.Scene {
     });
     this.view.show(this.runner.state);
     this.rivalView?.show(this.runner.rival);
+    this.fx.reset(this.rival);
+    this.portraits.reset(this.rival);
     this.showPending();
     this.showMeters();
   }
@@ -283,11 +311,15 @@ export default class MatchScene extends Phaser.Scene {
     this.view.tick(state, events);
     this.chain.tick(events);
     if (rivalEvents) this.rivalView.tick(this.runner.rival, rivalEvents);
+    const sides = rivalEvents ? [events, rivalEvents] : [events];
+    this.fx.tick(sides);
+    this.portraits.tick(sides);
     this.stats.add(events);
     if (events.some(({ type }) => type === 'lock')) this.touch.lock();
     // The meter emptied (fired, or the match ended): nothing left to choose.
     if (this.keys.choice.open && !this.meterFull()) this.keys.closeChoice();
     if (!this.runner.over) return;
+    this.portraits.end(this.runner.outcome ?? null);
     this.gameOverText.setText(FLOW.endMessages[this.runner.outcome ?? 'over']).setVisible(true);
     // Counted in ticks, so pausing stops it.
     if (this.overTicks++ === FLOW.gameOverTicks) this.finish();
@@ -299,6 +331,8 @@ export default class MatchScene extends Phaser.Scene {
     this.runner.update(delta);
     this.view.draw();
     this.rivalView?.draw();
+    this.fx.draw();
+    this.portraits.draw();
     this.showPending();
     this.showButtons();
     this.showMeters();
@@ -306,9 +340,9 @@ export default class MatchScene extends Phaser.Scene {
 
   /** Both meters, and the choice's panel and Bomb target while it is open. */
   showMeters() {
-    const { state, rival } = this.runner;
-    this.meters[0].show(state.meter);
-    this.meters[1]?.show(rival.meter);
+    const { state, rival, ticks } = this.runner;
+    this.meters[0].show(state.meter, ticks);
+    this.meters[1]?.show(rival.meter, ticks);
     const open = this.keys.choice.open;
     this.choicePanel.setVisible(open);
     this.choiceTexts[0].setAlpha(state.pending > 0 ? 1 : FLOW.dimAlpha);
@@ -329,6 +363,8 @@ export default class MatchScene extends Phaser.Scene {
   setBoardsVisible(visible) {
     this.view.setVisible(visible);
     this.rivalView?.setVisible(visible);
+    this.fx.setVisible(visible);
+    this.portraits.setVisible(visible);
     this.chain.setVisible(visible);
     if (visible) this.showMeters();
     else this.choicePanel.setVisible(false);

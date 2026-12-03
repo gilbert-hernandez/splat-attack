@@ -28,11 +28,18 @@
 //   - openCells: the margin applies while the board holds at most this many cells.
 // - adapt: how strongly it reacts, in percent, to the player's threat, the player's full meter, the
 //   score gap (beyond gapPoints) and its own pending gunk.
+// View-only fields, not read by the AI:
+// - name: the character's name (david's art, SA-19 to SA-25), shown with the style name.
+// - paintColor: the character's paint, which tints its attack glob.
+// - faceCrop: the top-left of the 56×56 face cut from idle frame 0 for the ladder screen.
 export const RIVALS = [
   {
     id: 'rival1',
     number: 1,
     style: 'ROOKIE',
+    name: 'DOT',
+    paintColor: 0x2ee86e,
+    faceCrop: { x: 20, y: 6 },
     pace: { actEvery: 6, dropDelay: 30 },
     lookahead: 1,
     beam: 1,
@@ -72,6 +79,9 @@ export const RIVALS = [
     id: 'rival2',
     number: 2,
     style: 'RUSHER',
+    name: 'VEX',
+    paintColor: 0xf0401a,
+    faceCrop: { x: 20, y: 6 },
     pace: { actEvery: 5, dropDelay: 10 },
     lookahead: 2,
     beam: 4,
@@ -111,6 +121,9 @@ export const RIVALS = [
     id: 'rival3',
     number: 3,
     style: 'PAINTER',
+    name: 'BO',
+    paintColor: 0x30b0ff,
+    faceCrop: { x: 20, y: 6 },
     pace: { actEvery: 5, dropDelay: 16 },
     lookahead: 2,
     beam: 6,
@@ -150,6 +163,9 @@ export const RIVALS = [
     id: 'rival4',
     number: 4,
     style: 'BUILDER',
+    name: 'MME GLOSS',
+    paintColor: 0x7b1fd6,
+    faceCrop: { x: 20, y: 6 },
     pace: { actEvery: 6, dropDelay: 24 },
     lookahead: 3,
     beam: 6,
@@ -189,6 +205,9 @@ export const RIVALS = [
     id: 'rival5',
     number: 5,
     style: 'ACE',
+    name: 'FOREMAN',
+    paintColor: 0x71747f,
+    faceCrop: { x: 20, y: 6 },
     pace: { actEvery: 3, dropDelay: 4 },
     lookahead: 3,
     beam: 8,

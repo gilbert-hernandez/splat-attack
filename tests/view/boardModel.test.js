@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { RULES } from '../../src/config/rules.js';
+import { VIEW } from '../../src/config/view.js';
 import { INPUT, createState, step } from '../../src/core/engine.js';
 import { COLUMNS, CRACKED, EMPTY, GUNK, createGrid } from '../../src/core/grid.js';
 import { createReplay, packInputs, playReplay, recordInput } from '../../src/core/replay.js';
@@ -194,6 +195,35 @@ describe('board model', () => {
     expect(at()).toMatchObject({ y: 13, anim: 'land', frame: 0 });
     // The half that had nowhere to fall lands at once.
     expect(model.drawBlobs().find((b) => b.x === 3 && b.y === 12).anim).toBe('land');
+  });
+
+  it('loops idle frames in order at the configured frame time', () => {
+    const state = stateWith('.......\n...r...', { row: 2 });
+    const model = new BoardModel(state);
+    const resting = () => model.drawBlobs().find((b) => b.y === 13);
+    const seen = [];
+    for (let i = 0; i < VIEW.idleFrameTicks * 4; i++) {
+      seen.push(resting().frame);
+      model.ticks++;
+    }
+    const expected = Array.from({ length: VIEW.idleFrameTicks * 4 }, (_, i) => Math.floor(i / VIEW.idleFrameTicks) % 4);
+    expect(seen).toEqual(expected);
+    expect(resting().anim).toBe('idle');
+  });
+
+  it('shows every landing frame for the configured frame time, then idles', () => {
+    // The left half has nowhere to fall, so it lands on the lock tick.
+    const state = stateWith('...g...', { row: 12, orientation: 1 });
+    const model = new BoardModel(state);
+    model.tick(state, step(state, INPUT.SOFT_DROP));
+    const blob = () => model.drawBlobs().find((b) => b.x === 3 && b.y === 12);
+    const frames = [];
+    while (blob().anim === 'land') {
+      frames.push(blob().frame);
+      model.ticks++;
+    }
+    expect(frames).toEqual([0, 1, 2].flatMap((f) => Array(VIEW.landFrameTicks).fill(f)));
+    expect(blob().anim).toBe('idle');
   });
 
   it('plays the whole splat and removes it before the next fall', () => {

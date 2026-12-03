@@ -30,14 +30,14 @@ describe('after a Ladder win', () => {
     const model = resultModel(play(run, 'win', { score: 1800, gunk: 4, ticks: 600 }));
     const entry = run.matches[1];
     expect(model.heading).toBe('WIN');
-    expect(model.subheading).toBe('WIN · L1 · RIVAL 2 · RUSHER');
+    expect(model.subheading).toBe('WIN · L1 · VEX · RUSHER');
     expect(model.total).toEqual({ label: 'MATCH', value: formatScore(entry.points + entry.gunkPoints + entry.bonus.speed + entry.bonus.clean) }); // prettier-ignore
     expect(value(model.breakdown, 'SPLATS')).toBe(formatScore(entry.points));
     expect(value(model.breakdown, 'GUNK')).toBe(formatScore(4 * RULES.bonus.gunkPoints));
     expect(value(model.breakdown, 'SPEED BONUS')).toBe(formatScore(entry.bonus.speed));
     expect(value(model.breakdown, 'CLEAN BONUS')).toBe(formatScore(entry.bonus.clean));
     expect(value(model.breakdown, 'RUN SO FAR')).toBe(formatScore(run.score));
-    expect(model.next).toBe('NEXT: L1 · RIVAL 3 · PAINTER');
+    expect(model.next).toBe('NEXT: L1 · BO · PAINTER');
     expect(model.action).toBe('next');
     expect(model.best).toBeNull();
     expectAddsUp(model);
@@ -59,14 +59,14 @@ describe('after a Ladder win', () => {
     const run = createRun('ladder', 7);
     for (let i = 0; i < 4; i++) play(run, 'win');
     const model = resultModel(play(run, 'win'));
-    expect(model.next).toBe('NEW LAP! L2 · RIVAL 1 · ROOKIE');
+    expect(model.next).toBe('NEW LAP! L2 · DOT · ROOKIE');
   });
 
   it('uses short rival names in the short format', () => {
     const run = createRun('ladder', 7);
     const model = resultModel(play(run, 'win'), 'short');
-    expect(model.subheading).toBe('WIN · L1 #1 ROOKIE');
-    expect(model.next).toBe('NEXT: L1 #2 RUSHER');
+    expect(model.subheading).toBe('WIN · L1 DOT');
+    expect(model.next).toBe('NEXT: L1 VEX');
   });
 });
 
@@ -77,7 +77,7 @@ describe('when a Ladder run ends', () => {
     play(run, 'win', { score: 2000, gunk: 1, ticks: 600 });
     const model = resultModel(play(run, 'loss', { score: 500, gunk: 3, saved: { best: { score: 99999 }, isNew: false } })); // prettier-ignore
     expect(model.heading).toBe('RUN OVER');
-    expect(model.subheading).toBe('LOSS · L1 · RIVAL 3 · PAINTER');
+    expect(model.subheading).toBe('LOSS · L1 · BO · PAINTER');
     expect(model.total).toEqual({ label: 'RUN', value: formatScore(run.score) });
     expect(value(model.breakdown, 'GUNK')).toBe(formatScore(6 * RULES.bonus.gunkPoints));
     expect(value(model.breakdown, 'RUN SO FAR')).toBeUndefined();

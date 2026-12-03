@@ -18,7 +18,8 @@ export default class TitleScene extends Phaser.Scene {
   create() {
     const style = { fontFamily: FLOW.fontFamily, fontSize: '14px', color: FLOW.mutedColor, align: 'center' };
     this.startButton = new Button(this, 'START', () => this.start());
-    const hint = this.add.text(0, 0, '', style).setOrigin(0.5);
+    // Outlined so it reads over the title wall's pavement.
+    const hint = this.add.text(0, 0, '', { ...style, ...FLOW.textStroke }).setOrigin(0.5);
     this.versionText = this.add
       .text(0, 0, versionLabel(__APP_VERSION__, __APP_COMMIT__, import.meta.env.DEV), style)
       .setOrigin(0, 1);

@@ -4,6 +4,31 @@ All notable changes to Splat Attack. The format follows [Keep a Changelog](https
 
 Versioning is [SemVer](https://semver.org/) 0.x. Each Dev ticket bumps the patch, and the last ticket of a milestone bumps the minor (M1 = 0.1.0, M2 = 0.2.0, M3 = 0.3.0). Ticket numbers (SA-n) refer to the Splat Attack project in Vikunja.
 
+## [0.2.1] - 2026-12-02
+
+The first patch of M3 Art & Polish: david's art replaces the placeholders.
+
+### Added
+
+- **david's art** (SA-14): all 103 approved images from SA-19 to SA-25 and SA-30 are in the game: blobs, gunk, stains, effects, characters, walls, board frames, the UI kit, the title and the portrait screens. A normal boot uses no placeholder. The promo images are kept in `art/promo/` for SA-17 and are not loaded.
+- **Walls** (SA-14): each Ladder match is set on its rival's wall, in the portrait version on a portrait screen; Endless uses wall 1. Taller portrait art is cropped equally top and bottom.
+- **Portraits** (SA-14): in landscape, Kit and the rival sit between the boards in Ladder, and Kit sits beside the board at 2× in Endless. They idle, play attack when their side sends gunk and hurt when gunk lands on them, and win or lose (held) when the match ends. Portrait screens show none during a match.
+- **Effects** (SA-14): a burst on each splatted blob (tinted its color), a chain flash from a chain's second step, an attack glob flying from the sender to the other board's pending gunk (tinted the sender's paint), the Rinse splash and the Bomb blast. They count ticks, so Pause freezes and hides them.
+- **Ladder screen** (SA-14): before every Ladder match, the ladder map shows the five rivals' faces, dims and checks the ones beaten this lap, outlines the next, and names it with its style and the lap. START, Enter, Space or a tap starts the match; BACK or Esc goes to the title, ending and saving a run in progress. Input from the screen before is ignored for 0.4 s.
+- **Rival names** (SA-14): the rivals are Dot, Vex, Bo, Mme Gloss and Foreman, and the label reads `L1 · VEX · RUSHER` (`L1 VEX` in portrait). Styles and behavior are unchanged.
+- **Silkscreen font** (SA-14): all game text uses Silkscreen (SIL Open Font License 1.1, bundled with its licence), loaded before the title. If it fails to load, text falls back to monospace.
+
+### Changed
+
+- **Pixel-clean panels** (SA-14): the score panel and result panels stretch with nine-slice scaling, so their corners and stripes keep their pixels.
+- **Meter** (SA-14): the fill sits under the frame, and a full meter pulses instead of turning yellow. The portrait rival's thin meter shows its fill alone.
+- **Board art timing** (SA-14): blob idle and landing frames follow david's suggested frame times, and next pairs sit in their boxes as the art expects.
+- **Readability** (SA-14): text over the art (the title hint, the HUD readouts beside the board and the rival label) has a dark outline. Arrows in the controls hint are spelled out, since the font has none. Some HUD, rival-label and result sizes and boxes changed to fit the wider font.
+
+- **Stains and result panels** (SA-20): each stain now has its blob's silhouette at its core, so it reads without hue, and is drawn as delivered. The result panels are plain plates, stretched with david's nine-slice insets.
+
+No rules change: `rulesVersion` stays 1, and stored replays and run records are unchanged.
+
 ## [0.2.0] - 2026-11-28
 
 M2 Versus is complete: Ladder runs against five CPU rivals, gunk, the meter, run records and bests, playable by keyboard or touch alone in portrait and landscape.

@@ -4,6 +4,7 @@ import { levelAt } from '../core/level.js';
 import { onLayout, placeInBox } from '../layout/manager.js';
 import { loadBest } from '../match/bests.js';
 import { formatScore } from '../match/stats.js';
+import { addPlate, sizePlate } from '../ui/plate.js';
 import { addSceneLabel } from './sceneLabel.js';
 
 /**
@@ -30,17 +31,19 @@ export default class UIScene extends Phaser.Scene {
     this.best = loadBest(this.mode);
     const style = { fontFamily: FLOW.fontFamily, fontSize: '18px', color: FLOW.textColor };
     const placeholders = this.registry.get('placeholders') ?? [];
-    this.panel = this.add.image(0, 0, 'ui_score_panel').setOrigin(0);
+    this.panel = addPlate(this, 'ui_score_panel').setOrigin(0);
     if (placeholders.includes('ui_score_panel')) this.panel.setTint(FLOW.panelTint);
     this.scoreText = this.add.text(0, 0, '', { ...style, fontStyle: 'bold' });
-    this.matchText = this.mode === 'ladder' ? this.add.text(0, 0, '', style) : null;
-    this.modeText = this.add.text(0, 0, FLOW.modes[this.mode], style);
-    this.levelText = this.add.text(0, 0, '', style);
-    this.bestText = this.add.text(0, 0, '', { ...style, color: FLOW.mutedColor });
+    // The readouts beside the board sit on the wall art, so they are outlined.
+    const outlined = { ...style, ...FLOW.textStroke };
+    this.matchText = this.mode === 'ladder' ? this.add.text(0, 0, '', outlined) : null;
+    this.modeText = this.add.text(0, 0, FLOW.modes[this.mode], outlined);
+    this.levelText = this.add.text(0, 0, '', outlined);
+    this.bestText = this.add.text(0, 0, '', { ...outlined, color: FLOW.mutedColor });
     onLayout(this, ({ ui }) => {
       const hud = ui[this.mode];
       this.hud = hud;
-      this.panel.setPosition(hud.panel.x, hud.panel.y).setDisplaySize(hud.panel.width, hud.panel.height);
+      sizePlate(this.panel, 'ui_score_panel', hud.panel.width, hud.panel.height).setPosition(hud.panel.x, hud.panel.y);
       placeInBox(this.scoreText, hud.score);
       if (this.matchText) placeInBox(this.matchText, hud.match);
       placeInBox(this.modeText, hud.mode);

@@ -13,6 +13,7 @@ import {
   startStopped,
   waitForScene,
   waitFrames,
+  intoMatch,
 } from './support.js';
 
 /** A field of a scene, by path. */
@@ -168,7 +169,7 @@ test('a won Ladder result shows WIN, the breakdown, the run score and the next r
   const gunk = 9 * RULES.bonus.gunkPoints;
   const { speed, clean } = run.matches[0].bonus;
   expect(heading).toBe('WIN');
-  expect(mode).toBe('WIN · L1 · RIVAL 1 · ROOKIE');
+  expect(mode).toBe('WIN · L1 · DOT · ROOKIE');
   expect(total).toBe(`MATCH ${score(4321 + speed + clean)}`);
   expect(speed).toBe(RULES.bonus.speedPoints - 83 * RULES.bonus.speedDecay);
   expect(breakdown).toEqual([
@@ -185,7 +186,7 @@ test('a won Ladder result shows WIN, the breakdown, the run score and the next r
     ['GUNK SENT', '9'],
     ['TIME', '1:23'],
   ]);
-  expect(note).toBe('NEXT: L1 · RIVAL 2 · RUSHER');
+  expect(note).toBe('NEXT: L1 · VEX · RUSHER');
   expect(again).toBe('NEXT RIVAL');
 });
 
@@ -193,7 +194,7 @@ test('a lost Ladder result shows RUN OVER, the run breakdown and the best', asyn
   const { heading, mode, score: total, note, again, breakdown, stats } = await ladderResult(page, 0);
   const gunk = 9 * RULES.bonus.gunkPoints;
   expect(heading).toBe('RUN OVER');
-  expect(mode).toBe('LOSS · L1 · RIVAL 1 · ROOKIE');
+  expect(mode).toBe('LOSS · L1 · DOT · ROOKIE');
   expect(total).toBe('RUN 4,321');
   expect(breakdown).toEqual([
     ['SPLATS', score(4321 - gunk)],
@@ -215,6 +216,8 @@ test('a lost Ladder result shows RUN OVER, the run breakdown and the best', asyn
 });
 
 test('pausing holds the result back, and Quit then skips it', async ({ page }) => {
+  // It waits out over 200 frames, which is slow on a loaded machine.
+  test.setTimeout(60000);
   await openGame(page);
   await startStopped(page, 'endless');
   await advanceToEnd(page);
@@ -240,7 +243,7 @@ for (const [name, act] of /** @type {[string, (page: any) => Promise<void>][]} *
     const problems = await openGame(page);
     await reachResult(page, 'ladder');
     await act(page);
-    await waitForScene(page, 'UI');
+    await intoMatch(page);
     await waitFrames(page);
     expect(await matchState(page)).toMatchObject({ score: 0, pairs: 1, grid: new Array(98).fill(0) });
     expect(await read(page, 'Match', 'mode')).toBe('ladder');

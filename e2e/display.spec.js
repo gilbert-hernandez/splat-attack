@@ -35,9 +35,19 @@ test('the title shows the dev version label', async ({ page }) => {
   expect(label.startsWith(`v${version}-dev`)).toBe(true);
 });
 
-test('missing art becomes placeholders, with one warning listing every key', async ({ page }) => {
+test('all delivered art loads: no placeholder and no placeholder warning', async ({ page }) => {
   const warnings = [];
   page.on('console', (m) => m.text().startsWith('[assets]') && warnings.push(m.text()));
+  const problems = await openGame(page);
+  expect(await page.evaluate(() => window.__GAME__.registry.get('placeholders'))).toEqual([]);
+  expect(warnings).toEqual([]);
+  expect(problems).toEqual([]);
+});
+
+test('art that fails to load becomes a placeholder, with one warning listing it', async ({ page }) => {
+  const warnings = [];
+  page.on('console', (m) => m.text().startsWith('[assets]') && warnings.push(m.text()));
+  await page.route('**/sa_blob_red_idle*.png', (route) => route.abort());
   await openGame(page);
   const { keys, sizes } = await page.evaluate(() => {
     const game = window.__GAME__;
@@ -50,10 +60,8 @@ test('missing art becomes placeholders, with one warning listing every key', asy
     );
     return { keys, sizes };
   });
-  expect(warnings).toHaveLength(keys.length > 0 ? 1 : 0);
-  for (const key of keys) {
-    expect(warnings[0]).toContain(key);
-    expect(sizes[key][0], key).toBeGreaterThan(0);
-  }
-  if (keys.includes('blob_red_idle')) expect(sizes.blob_red_idle).toEqual([32, 32]);
+  expect(keys).toEqual(['blob_red_idle']);
+  expect(warnings).toHaveLength(1);
+  expect(warnings[0]).toContain('blob_red_idle');
+  expect(sizes.blob_red_idle).toEqual([32, 32]);
 });

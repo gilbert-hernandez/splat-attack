@@ -100,7 +100,7 @@ Positions are in board cells and turned into screen pixels by each `BoardView` (
 ### 6. Nine-slice plates
 - **Which plates.** `ui_score_panel` (UIScene) and the result panels (ResultScene) become `scene.add.nineslice(x, y, key, 0, width, height, left, right, top, bottom)`. The border sizes go in `VIEW.slices[key]`, for example a 12 px top for the stripe and an 8 px side for the bolts, measured from the art in the visual check.
 - **Placeholders.** They still work (a flat texture) and keep their tint.
-- **Interim result panels.** While the result panels still have row guides (until david's plain plates come back with SA-20), the guides will be stretched. That's accepted, and the visual-check task notes it.
+- **Interim result panels.** While the result panels still have row guides (until david's plain plates come back with SA-20), the guides will be stretched. That's accepted, and the visual-check task notes it. *Update:* the plain plates arrived during implementation (SA-20 round 2) and ship in 0.2.1, with david's insets (8, 16, 48, 48).
 - **Why.** Phaser 4.2.1 ships NineSlice. It keeps the layout boxes, and their overlap tests, as they are.
 - **Alternative considered:** resizing the layout to the art. That would mean redesigning two screens and their tests for little gain once the plates are plain.
 
@@ -133,11 +133,11 @@ With all the art present, the e2e placeholder test forces a fallback by aborting
 
 - **Silkscreen is wider than `monospace`.** Long labels can overflow, especially in portrait and touch. → `placeInBox` shrinks to fit. The text-size e2e enforces the minimum CSS px, and boxes are widened in `layout.js` where needed. A visual-check task covers every scene in both orientations.
 - **Pixel font at sizes that aren't multiples of 8 (14, 18, 21) renders with uneven pixel widths.** → Accepted for this ticket, since readability is the bar. Size tuning can follow in SA-15.
-- **Stain contrast.** `VIEW.stainAlpha` (0.5) multiplies the stain art's own ~43% alpha, so stains may be too faint. → Tuned in the visual check. The new stains from SA-20 may need a different value.
+- **Stain contrast.** `VIEW.stainAlpha` (0.5) multiplies the stain art's own ~43% alpha, so stains may be too faint. → Tuned in the visual check. The new stains from SA-20 may need a different value. *Update:* the round-2 stains carry their own alpha and a shape cue, so they are drawn at `stainAlpha` 1.
 - **The landscape fixture changes wholesale.** → Regenerate it once (`UPDATE_LANDSCAPE=1`) after the visual check, and review the diff by eye.
 - **More sprites per frame** (FX bursts: up to 4 × 5 colors × both boards). → Pooled. FX count is bounded by splat cells, at most 84 per board.
 - **Ladder screen adds a step to every Ladder match.** That's slower for repeat runs, but it was chosen deliberately. → Input is accepted 300 ms after it opens, and one press starts the match.
-- **Interim art** (old stains, result panels with guides) ships in 0.2.1. → Drop-in replacement when SA-20 returns. A later patch commits just the PNGs.
+- **Interim art** (old stains, result panels with guides) ships in 0.2.1. → Drop-in replacement when SA-20 returns. *Update:* SA-20 returned before the change was finished, so 0.2.1 ships the final stains and plates.
 
 ## Migration Plan
 

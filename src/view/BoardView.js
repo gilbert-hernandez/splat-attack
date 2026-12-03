@@ -169,10 +169,9 @@ export default class BoardView {
   /** A next pair in its box: the other half above the pivot, as it will spawn. */
   placeNext(pair, i) {
     const [pivot, other] = pair;
-    const { width, height } = VIEW.nextBox;
-    const x = this.next.x + (width - BOARD.cell) / 2;
-    const y = this.next.y + i * this.next.spacing + height / 2;
-    this.pools.next.place(x, y - BOARD.cell, `blob_${name(other)}_idle`);
-    this.pools.next.place(x, y, `blob_${name(pivot)}_idle`);
+    const [top, bottom] = VIEW.nextBlobs;
+    const y = this.next.y + i * this.next.spacing;
+    this.pools.next.place(this.next.x + top.x, y + top.y, `blob_${name(other)}_idle`);
+    this.pools.next.place(this.next.x + bottom.x, y + bottom.y, `blob_${name(pivot)}_idle`);
   }
 }

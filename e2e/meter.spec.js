@@ -8,7 +8,7 @@ const shown = (page) =>
   page.evaluate(() => {
     const match = /** @type {any} */ (window.__GAME__.scene.getScene('Match'));
     return {
-      meters: match.meters.map((m) => ({ fill: m.fill.isCropped ? m.fill._crop.width : null, full: m.fill.isTinted })),
+      meters: match.meters.map((m) => ({ fill: m.fill.isCropped ? m.fill._crop.width : null, full: m.full })),
       panel: match.choicePanel.visible,
       target: match.view.showTarget,
       open: match.keys.choice.open,

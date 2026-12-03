@@ -1,6 +1,10 @@
 // Menu and scene-flow tunables.
 export const FLOW = {
-  fontFamily: 'monospace',
+  // Silkscreen (SIL OFL, src/assets/fonts/), loaded by Preload; monospace if it fails to load.
+  font: 'Silkscreen',
+  fontFamily: 'Silkscreen, monospace',
+  // Text drawn straight over the art (title hint, HUD readouts, rival label) is outlined to read on it.
+  textStroke: { stroke: '#0e0e14', strokeThickness: 3 },
   textColor: '#ffffff',
   mutedColor: '#9ca3af',
   newBestColor: '#fde047',
@@ -15,16 +19,29 @@ export const FLOW = {
   gameOverTicks: 90,
   // Result keys and touches are ignored this long, so input mashed at the end doesn't skip it.
   resultInputDelayMs: 500,
+  // The ladder screen before each Ladder match: its words, and how long it ignores keys and touches
+  // still coming from the screen before. Beaten rivals are dimmed and checked; the next is outlined.
+  ladder: {
+    heading: 'LADDER',
+    info: 'LAP {lap} · NEXT: {name} · {style}',
+    start: 'START',
+    back: 'BACK',
+    beatenShade: { color: 0x0e0e14, alpha: 0.6 },
+    check: { color: 0x2ee86e, width: 4 },
+    outline: { color: 0xf2f224, width: 3 },
+  },
+  ladderInputDelayMs: 400,
   // The title's controls, for the input mode.
+  // Silkscreen has no arrow glyphs, so arrows are spelled out or drawn as < and >.
   hints: {
-    keyboard: 'A/D or ←/→ move · S or ↓ drop · Q/E or Z/X rotate · Space meter · Esc pause',
+    keyboard: 'A/D or Left/Right move · S or Down drop · Q/E or Z/X rotate · Space meter · Esc pause',
     touch: 'Drag to move · Tap to rotate · Drag down to drop · Buttons rotate, fire the meter and pause',
   },
   modes: { ladder: 'LADDER', endless: 'ENDLESS' },
   // Under each mode on mode select.
   modeBest: { best: 'BEST {score}', none: 'NO BEST YET' },
   // Names the Ladder rival and its lap during the match and on the result; the short form fits portrait.
-  rivalLabel: { long: 'L{lap} · RIVAL {number} · {style}', short: 'L{lap} #{number} {style}' },
+  rivalLabel: { long: 'L{lap} · {name} · {style}', short: 'L{lap} {name}' },
   // Shown over the player's board when a match ends: Endless always tops out, Ladder by outcome.
   endMessages: { over: 'GAME\nOVER', win: 'YOU\nWIN', loss: 'YOU\nLOSE', draw: 'DRAW' },
   // The Ladder result's heading by outcome.
@@ -67,7 +84,7 @@ export const FLOW = {
   // An icon without a button behind it dims while pressed.
   pressedAlpha: 0.6,
   // The meter choice's panel: left and right options by input mode.
-  choiceLabels: { keyboard: ['← RINSE', 'BOMB →'], touch: ['RINSE', 'BOMB'] },
+  choiceLabels: { keyboard: ['< RINSE', 'BOMB >'], touch: ['RINSE', 'BOMB'] },
   // A button's icon while it can't act: the meter button with the meter not full, Rinse with no gunk.
   dimAlpha: 0.35,
 };

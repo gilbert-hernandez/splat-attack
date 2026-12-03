@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openGame, openPause, startMatch, clickButton, waitForScene, waitFrames } from './support.js';
+import { openGame, openPause, startMatch, clickButton, waitForScene, waitFrames, intoMatch } from './support.js';
 
 // A new run keeps nothing from the last one but bests and the input mode: no listeners, objects or
 // scenes left behind, and a fresh match.
@@ -73,7 +73,7 @@ test('three runs in a row each start clean and leave nothing behind', async ({ p
     await page.keyboard.press('KeyR');
     await toResult(page);
     await page.keyboard.press('Enter');
-    await waitForScene(page, 'UI');
+    await intoMatch(page);
     await waitFrames(page);
     const state = await fresh(page);
     expect(state, `run ${run + 2}`).toMatchObject(CLEAN);

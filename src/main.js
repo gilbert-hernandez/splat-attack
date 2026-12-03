@@ -6,6 +6,7 @@ import BootScene from './scenes/BootScene.js';
 import PreloadScene from './scenes/PreloadScene.js';
 import TitleScene from './scenes/TitleScene.js';
 import ModeSelectScene from './scenes/ModeSelectScene.js';
+import LadderScene from './scenes/LadderScene.js';
 import MatchScene from './scenes/MatchScene.js';
 import UIScene from './scenes/UIScene.js';
 import PauseScene from './scenes/PauseScene.js';
@@ -60,7 +61,17 @@ const game = new Phaser.Game({
     },
   },
   // No physics: the board rules are a pure engine (SA-3).
-  scene: [BootScene, PreloadScene, TitleScene, ModeSelectScene, MatchScene, UIScene, PauseScene, ResultScene],
+  scene: [
+    BootScene,
+    PreloadScene,
+    TitleScene,
+    ModeSelectScene,
+    LadderScene,
+    MatchScene,
+    UIScene,
+    PauseScene,
+    ResultScene,
+  ],
 });
 
 if (import.meta.env.DEV) {

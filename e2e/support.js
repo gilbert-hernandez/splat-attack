@@ -65,12 +65,33 @@ export async function clickButton(page, sceneKey, name) {
   await page.mouse.up();
 }
 
+/** On the ladder screen, wait until it takes input, then start the match with Enter. */
+export async function passLadder(page) {
+  await waitForScene(page, 'Ladder');
+  await page.waitForFunction(() => /** @type {any} */ (window.__GAME__.scene.getScene('Ladder')).ready);
+  await page.keyboard.press('Enter');
+}
+
+/**
+ * After leaving a result or mode select for a match: steps through the ladder screen if it opens
+ * (Ladder), then waits for the match's HUD.
+ */
+export async function intoMatch(page) {
+  await page.waitForFunction(() => {
+    const { scene } = window.__GAME__;
+    return scene.isActive('Ladder') || (scene.isActive('UI') && !scene.isActive('Result'));
+  });
+  if (await page.evaluate(() => window.__GAME__.scene.isActive('Ladder'))) await passLadder(page);
+  await waitForScene(page, 'UI');
+}
+
 /** From Title, start a match in a mode ('ladder' or 'endless') with the HUD up. */
 export async function startMatch(page, mode) {
   await page.keyboard.press('Enter');
   await waitForScene(page, 'ModeSelect');
   await waitFrames(page);
   await clickButton(page, 'ModeSelect', `${mode}Button`);
+  if (mode === 'ladder') await passLadder(page);
   await waitForScene(page, 'UI');
   await waitFrames(page);
 }

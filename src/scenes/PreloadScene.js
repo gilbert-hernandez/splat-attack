@@ -4,6 +4,7 @@ import { onLayout, placeText } from '../layout/manager.js';
 import { MANIFEST } from '../assets/manifest.js';
 import { AVAILABLE_FILES } from '../assets/available.js';
 import { createPlaceholder } from '../assets/placeholders.js';
+import fontUrl from '../assets/fonts/Silkscreen-Regular.ttf?url';
 import { addSceneLabel } from './sceneLabel.js';
 
 // Loads every manifest entry whose PNG exists and generates placeholders for the rest.
@@ -15,6 +16,8 @@ export default class PreloadScene extends Phaser.Scene {
   preload() {
     addSceneLabel(this);
     this.createProgressBar();
+    // The game font. If it fails, text falls back to monospace (FLOW.fontFamily) and the game still starts.
+    this.load.font(FLOW.font, fontUrl, 'truetype');
     for (const entry of MANIFEST) {
       const url = AVAILABLE_FILES[entry.file];
       if (!url) continue;

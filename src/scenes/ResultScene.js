@@ -4,6 +4,7 @@ import { storeRun } from '../match/bests.js';
 import { resultModel } from '../match/result.js';
 import { onLayout, placeText } from '../layout/manager.js';
 import Button from '../ui/Button.js';
+import { addPlate, sizePlate } from '../ui/plate.js';
 import { quitRun } from '../run/run.js';
 import { addSceneLabel } from './sceneLabel.js';
 
@@ -39,7 +40,7 @@ export default class ResultScene extends Phaser.Scene {
     const text = (size, value = '', origin = 0.5) =>
       this.add.text(0, 0, value, { fontFamily: FLOW.fontFamily, fontSize: `${size}px` }).setOrigin(origin, 0.5);
     const placeholders = this.registry.get('placeholders') ?? [];
-    const panel = this.add.image(0, 0, 'ui_result_panel');
+    const panel = addPlate(this, 'ui_result_panel');
     const first = this.model('long');
     this.headingText = text(36, first.heading);
     this.modeText = text(18);
@@ -56,8 +57,8 @@ export default class ResultScene extends Phaser.Scene {
     this.againButton = new Button(this, main, () => this.playAgain(), options);
     this.titleButton = new Button(this, FLOW.result.title, () => this.toTitle(), options);
     onLayout(this, ({ result }) => {
-      panel.setTexture(result.panel.key).setPosition(result.panel.x, result.panel.y).clearTint();
-      panel.setDisplaySize(result.panel.width, result.panel.height);
+      sizePlate(panel, result.panel.key, result.panel.width, result.panel.height);
+      panel.setPosition(result.panel.x, result.panel.y).clearTint();
       if (placeholders.includes(result.panel.key)) panel.setTint(FLOW.panelTint);
       const model = this.model(result.mode.format ?? 'long');
       placeText(this.headingText, result.heading);
@@ -118,9 +119,10 @@ export default class ResultScene extends Phaser.Scene {
     URL.revokeObjectURL(link.href);
   }
 
-  /** The run's next match after a Ladder win; a new run once the run is over. */
+  /** The run's next match after a Ladder win; a new run once the run is over. Ladder goes through the ladder screen. */
   playAgain() {
-    this.leave('Match', this.run.end === null ? { run: this.run } : { mode: this.mode });
+    const data = this.run.end === null ? { run: this.run } : { mode: this.mode };
+    this.leave(this.mode === 'ladder' ? 'Ladder' : 'Match', data);
   }
 
   /** Back to the title. After a Ladder win, that ends the run there, and it is saved. */

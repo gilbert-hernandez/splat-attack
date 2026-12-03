@@ -38,10 +38,14 @@ const offScreen = (page, key) =>
     const { width, height } = window.__GAME__.scale.gameSize;
     const all = (objects) =>
       objects.flatMap((/** @type {any} */ o) => (o.list ? all(o.list) : o.visible && o.getBounds ? [o] : []));
-    return all(window.__GAME__.scene.getScene(k).children.list)
-      .map((o) => ({ what: o.text ?? o.texture?.key ?? o.type, b: o.getBounds() }))
-      .filter(({ b }) => b.left < 0 || b.top < 0 || b.right > width || b.bottom > height)
-      .map(({ what, b }) => `${what} ${b.left},${b.top} to ${b.right},${b.bottom}`);
+    return (
+      all(window.__GAME__.scene.getScene(k).children.list)
+        .map((o) => ({ what: o.text ?? o.texture?.key ?? o.type, b: o.getBounds() }))
+        // Background art is taller than a short portrait screen on purpose, and is cropped top and bottom.
+        .filter(({ what }) => !/^(bg_wall|ui_title_bg)/.test(what))
+        .filter(({ b }) => b.left < 0 || b.top < 0 || b.right > width || b.bottom > height)
+        .map(({ what, b }) => `${what} ${b.left},${b.top} to ${b.right},${b.bottom}`)
+    );
   }, key);
 
 /** What identifies the running match, and whether it's the same one. */

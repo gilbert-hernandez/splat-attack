@@ -10,6 +10,9 @@
 //                 player-score bands. With --quick, only the first 8 pairs and the opening checks.
 //   --farming     a finishing and a stalling bot play Ladder on the same seeds (default 40, or 4
 //                 with --quick); stalling must score less, earn less per minute, and always end.
+//   --scores      two bots play whole Ladder and Endless runs (default 20 seeds, or 4 with --quick)
+//                 and the report gives each mode's highest score and points per second, for the
+//                 Arcade catalog's score limits. Information only: it checks nothing.
 import {
   checks,
   format,
@@ -21,12 +24,16 @@ import {
   varietyChecks,
 } from './simCore.js';
 import { farmingChecks, formatFarming, summarizeFarming } from './simFarming.js';
+import { formatScores, summarizeScores } from './simScores.js';
 
 const started = performance.now();
 const options = parseArgs(process.argv.slice(2));
 const records = await runSim(options);
 let results;
-if (options.farming) {
+if (options.scores) {
+  results = [];
+  console.log(formatScores(summarizeScores(records)));
+} else if (options.farming) {
   const summary = summarizeFarming(records);
   results = farmingChecks(summary);
   console.log(formatFarming(summary, results));
@@ -40,6 +47,6 @@ if (options.farming) {
   console.log(format(summary, results));
 }
 console.log(
-  `\n${records.length} matches on ${options.workers} workers in ${((performance.now() - started) / 1000).toFixed(1)}s`,
+  `\n${records.length} ${options.scores ? 'runs' : 'matches'} on ${options.workers} workers in ${((performance.now() - started) / 1000).toFixed(1)}s`,
 );
 if (results.some((r) => !r.passed)) process.exitCode = 1;

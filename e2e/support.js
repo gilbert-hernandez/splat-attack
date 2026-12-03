@@ -249,3 +249,30 @@ export async function useTouch(page) {
 export function inputMode(page) {
   return page.evaluate(() => window.__GAME__.registry.get('layout').layout.mode);
 }
+
+/** The Arcade scores key (Arcade Scores v1) and the current rules version's mode for a run mode. */
+export const SCORES_KEY = 'arcade.scores.v1.splat-attack';
+
+/**
+ * Sets a mode's best in the Arcade key, as an earlier run would have.
+ * @param {import('@playwright/test').Page} page
+ * @param {'ladder' | 'endless'} mode
+ * @param {number} score
+ */
+export function seedBest(page, mode, score) {
+  return page.evaluate(
+    async ([key, m, s]) => {
+      const url = '/src/match/bests.js';
+      const { scoreMode } = await import(/* @vite-ignore */ url);
+      const data = JSON.parse(localStorage.getItem(key) ?? '{"best":{},"pending":[]}');
+      data.best[scoreMode(m)] = { score: s, at: new Date().toISOString(), gameVersion: 'e2e' };
+      localStorage.setItem(key, JSON.stringify(data));
+    },
+    [SCORES_KEY, mode, score],
+  );
+}
+
+/** What the Arcade key holds, or null. */
+export function storedScores(page) {
+  return page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? 'null'), SCORES_KEY);
+}

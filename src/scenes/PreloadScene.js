@@ -4,6 +4,7 @@ import { onLayout, placeText } from '../layout/manager.js';
 import { MANIFEST } from '../assets/manifest.js';
 import { AVAILABLE_FILES } from '../assets/available.js';
 import { createPlaceholder } from '../assets/placeholders.js';
+import { migrateBests } from '../match/bests.js';
 import fontUrl from '../assets/fonts/Silkscreen-Regular.ttf?url';
 import { addSceneLabel } from './sceneLabel.js';
 
@@ -64,6 +65,8 @@ export default class PreloadScene extends Phaser.Scene {
     if (import.meta.env.DEV && keys.length > 0) {
       console.warn(`[assets] ${keys.length} placeholder(s) in use (art not delivered yet): ${keys.join(', ')}`);
     }
+    // Bests saved by 0.2.1 and earlier move into the Arcade key once (SA-32).
+    migrateBests();
     this.scene.start('Title');
   }
 }

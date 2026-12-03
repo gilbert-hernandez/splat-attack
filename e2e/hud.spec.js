@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
 import { FLOW } from '../src/config/flow.js';
-import { RULES_VERSION } from '../src/config/rules.js';
 import {
   advance,
   clickButton,
   fingers,
   openGame,
+  seedBest,
   openPause,
   startStopped,
   toPage,
@@ -28,13 +28,6 @@ const hud = (page) =>
       best: ui.bestText.text,
     };
   });
-
-const seedBest = (page, mode, score) =>
-  page.evaluate(
-    ([m, s, v]) =>
-      localStorage.setItem(`splat-attack:best:${m}:r${v}`, JSON.stringify({ score: s, matches: 1, laps: 1 })),
-    [mode, score, RULES_VERSION],
-  );
 
 test('Ladder shows the run score live, the match points, level and best', async ({ page }) => {
   const problems = await openGame(page);

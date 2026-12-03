@@ -12,3 +12,6 @@ PLAN.md
 tests/core/replays/
 tests/core/runs/
 /release/
+
+# SA-32: Arcade's scores client, copied unchanged (re-copy from ~/Arcade, never reformat).
+src/match/arcadeScores.js

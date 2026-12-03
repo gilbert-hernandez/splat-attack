@@ -63,6 +63,7 @@ npm run sim -- --quick               # 20 matches per pairing (CI)
 npm run sim -- --rivals 3,4 --matches 40 --seed 9 --workers 2
 npm run sim -- --variety             # 200 bot seeds per rival, varied and plain (local)
 npm run sim -- --variety --quick     # the first 8 pairs only, opening checks only (CI)
+npm run sim -- --scores              # whole Ladder and Endless runs, for the Arcade score limits
 ```
 
 It pits rival 1 against the sparring rival and each other rival against the one below it, on seeds counting up from `--seed`, alternating boards by seed. Matches run on `node:worker_threads`; results don't depend on the number of workers. A match still going at `SIM.maxTicks` (10 minutes) is cut off. The report gives, per pairing, draws, cut-offs, match length and, per side: win %, longest and average longest chain, average score and its spread, attacks per match and gunk per attack, stain matches per splat, Rinses and Bombs per match, the most work units in one tick, and the p99.9 and worst time per tick. Tick times are only a guide: they depend on the machine and its load. The checks (`scripts/simConfig.js`): rival 1 must win more than half against the sparring rival, and each other rival at least 60% against the one below it (more than half with `--quick`). A failed check exits 1. `tests/ai/styles.test.js` checks that the styles show against sparring. Rivals play with their variety on, as in the game.
@@ -79,6 +80,18 @@ npm run replays -- --generate    # also make new inputs, if a replay no longer c
 ```
 
 Review the diff: a changed `score` means scores moved.
+
+### Personal bests and Arcade scores
+
+Bests follow **Arcade Scores v1**, the contract every Arcade game uses (`docs/high-scores.md` in the Arcade repo). `src/match/arcadeScores.js` is Arcade's reference client, copied **unchanged** (it's in `.prettierignore`; to update it, copy `resources/js/scores/client/arcade-scores.js` again, never edit it; `tests/match/bests.test.js` compares the two when `~/Arcade` is there). `src/match/bests.js` is Splat Attack's side:
+
+- Everything lives in one local storage key, `arcade.scores.v1.splat-attack`: `best` per mode and `pending`, the runs queued for the Arcade page. The last run record stays in `splat-attack:last-run`.
+- Modes carry the rules version (`scoreMode`): `ladder-r1` and `endless-r1`, so scores from different rules never compare. **A `rulesVersion` bump starts new modes**, so the same release must update the `scores.modes` of `splat-attack` in Arcade's `config/games.php`, or Arcade refuses every run.
+- `storeRun` records each finished, recordable run once, from every way a run ends: the score, `timeMs` from the ticks played in finished matches, the game version and number-only `stats` (`matches`, `laps`, `longestChain`, `gunkSent`, `ticks`, `seed`, `rulesVersion`). The full record never leaves the browser. Runs edited by a debug key aren't recorded. Framed by Arcade (same origin), the client also posts each run to the page, which adds the player's name and sends it to the server. Standalone, the run is only queued.
+- `migrateBests` (run by Preload) copies bests from 0.2.1 and earlier (`splat-attack:best:<mode>:r<n>`) into the Arcade key once, without queuing them. The old keys stay.
+- Storage that's missing, blocked or full means no best, never an error.
+
+`npm run sim -- --scores` plays whole runs with two bots (rival 3 and rival 5 profiles, variety off) on 20 seeds per mode (`--quick`: 4) and prints each mode's highest score and points per second. A match is cut after 20 minutes and a Ladder run after 15 matches; a run cut mid-match counts the points it had reached. Arcade's `max_per_second` and `max_score` for Splat Attack come from it, with headroom.
 
 ### Match and view
 

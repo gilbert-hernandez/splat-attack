@@ -34,4 +34,14 @@ export const SIM = {
     quickMatches: 4,
     player: 'rival3',
   },
+  // `--scores` (SA-32): the player bots (rival profiles, variety off), seeds per mode (default and
+  // --quick), and the caps: a match running past maxTicks (20 minutes of play) or a Ladder run past
+  // maxMatches (three laps) is cut, and the report counts it as capped.
+  scores: {
+    matches: 20,
+    quickMatches: 4,
+    bots: ['rival3', 'rival5'],
+    maxTicks: 72000,
+    maxMatches: 15,
+  },
 };

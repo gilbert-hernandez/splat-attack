@@ -4,6 +4,21 @@ All notable changes to Splat Attack. The format follows [Keep a Changelog](https
 
 Versioning is [SemVer](https://semver.org/) 0.x. Each Dev ticket bumps the patch, and the last ticket of a milestone bumps the minor (M1 = 0.1.0, M2 = 0.2.0, M3 = 0.3.0). Ticket numbers (SA-n) refer to the Splat Attack project in Vikunja.
 
+## [0.2.2] - 2026-12-03
+
+Personal bests move onto Arcade Scores v1, so finished runs can reach the Arcade leaderboards.
+
+### Added
+
+- **Arcade scores** (SA-32): bests are kept through Arcade's scores client (protocol v1, copied unchanged from the Arcade repo at 39f61a8) in `arcade.scores.v1.splat-attack`, one mode per run mode and rules version: `ladder-r1` and `endless-r1`. Each finished run is recorded once, with its score, play time from the ticks played, the game version and seven number stats (matches, laps, longest chain, gunk sent, ticks, seed, rules version), and queued for the Arcade page. When the game is framed by Arcade, the run is also posted to the page. The full run record stays in the browser. Runs edited by a debug key are still not recorded.
+- **Score limits** (SA-32): `npm run sim -- --scores` plays whole Ladder and Endless runs with two bots and prints each mode's highest score and points per second, for the limits in Arcade's catalog.
+
+### Changed
+
+- **Saved bests** (SA-32): bests from 0.2.1 and earlier (`splat-attack:best:<mode>:r1`) are copied into the Arcade key once, on start, and still show on the mode select, the HUD and the result. The old keys are left in place.
+
+No rules change: `rulesVersion` stays 1, and stored replays and run records are unchanged.
+
 ## [0.2.1] - 2026-12-02
 
 The first patch of M3 Art & Polish: david's art replaces the placeholders.

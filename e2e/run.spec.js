@@ -1,7 +1,17 @@
 import { expect, test } from '@playwright/test';
 import { FLOW } from '../src/config/flow.js';
 import { RULES_VERSION } from '../src/config/rules.js';
-import { clickButton, openGame, openPause, startMatch, waitForScene, waitFrames, intoMatch } from './support.js';
+import {
+  clickButton,
+  openGame,
+  openPause,
+  seedBest,
+  startMatch,
+  storedScores,
+  waitForScene,
+  waitFrames,
+  intoMatch,
+} from './support.js';
 
 // Ladder runs and Endless runs: the run carries on after a win and ends on a loss, the result shows
 // the run, records are kept and verify in the page, and bests survive blocked storage.
@@ -95,8 +105,9 @@ test('a Ladder loss ends the run, and playing again starts a new one at rival 1'
   expect(ended).toMatchObject({ end: 'loss', matches: 2 });
   expect(texts).toContain(`RUN ${score(ended.score)}`);
   expect(texts).toContain('RIVALS BEATEN');
-  // Debug keys edited this run, so it sets no best.
+  // Debug keys edited this run, so it sets no best and nothing is queued for Arcade.
   expect(texts).toContain('BEST –');
+  expect(await storedScores(page)).toBeNull();
   expect(await mainButton(page)).toBe('PLAY AGAIN');
 
   await playAgain(page);
@@ -137,19 +148,16 @@ test('a real Ladder loss leaves a run record that verifies', async ({ page }) =>
 
 test('Endless keeps its own best', async ({ page }) => {
   const problems = await openGame(page);
-  await page.evaluate(
-    (v) =>
-      localStorage.setItem(`splat-attack:best:ladder:r${v}`, JSON.stringify({ score: 999999, matches: 9, laps: 2 })),
-    RULES_VERSION,
-  );
+  await seedBest(page, 'ladder', 999999);
   await startMatch(page, 'endless');
   await dropToEnd(page);
   const best = await page.evaluate(() => /** @type {any} */ (window.__GAME__).lastRun.score);
   let texts = await resultTexts(page);
   expect(texts).toContain(`SCORE ${score(best)}`);
   expect(texts).toContain(`NEW BEST ${score(best)}`);
-  const saved = await page.evaluate((v) => localStorage.getItem(`splat-attack:best:endless:r${v}`), RULES_VERSION);
-  expect(JSON.parse(saved).score).toBe(best);
+  const saved = await storedScores(page);
+  expect(saved.best[`endless-r${RULES_VERSION}`].score).toBe(best);
+  expect(saved.best[`ladder-r${RULES_VERSION}`].score).toBe(999999);
 
   await playAgain(page);
   await dropToEnd(page);
@@ -194,11 +202,7 @@ test('beating the last rival names the next lap', async ({ page }) => {
 
 test('mode select shows each mode’s best, and a new best once a run sets it', async ({ page }) => {
   const problems = await openGame(page);
-  await page.evaluate(
-    (v) =>
-      localStorage.setItem(`splat-attack:best:ladder:r${v}`, JSON.stringify({ score: 12340, matches: 3, laps: 1 })),
-    RULES_VERSION,
-  );
+  await seedBest(page, 'ladder', 12340);
   const bests = () =>
     page.evaluate(() => {
       const scene = /** @type {any} */ (window.__GAME__.scene.getScene('ModeSelect'));

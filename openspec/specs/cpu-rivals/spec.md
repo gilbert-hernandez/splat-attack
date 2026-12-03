@@ -106,11 +106,15 @@ Rivals SHALL get stronger from `rival1` to `rival5`, as the rival sim's pass che
 - **THEN** every pass check holds
 
 ### Requirement: Rival label
-During a Ladder match, a label next to the rival's board SHALL show the rival's number and style name, in portrait and landscape and in both input modes.
+Each rival SHALL have a character name in configuration: `rival1` Dot, `rival2` Vex, `rival3` Bo, `rival4` Mme Gloss, `rival5` Foreman. During a Ladder match, a label next to the rival's board SHALL show the rival's character name, and its style name where the layout's long form has room, in portrait and landscape and in both input modes. Names SHALL NOT change any profile or behavior.
 
 #### Scenario: Shown
-- **WHEN** a Ladder match against `rival4` is running
-- **THEN** the label names rival 4 and its style name
+- **WHEN** a Ladder match against `rival4` is running in landscape
+- **THEN** the label names Mme Gloss and her style name
+
+#### Scenario: Portrait
+- **WHEN** a Ladder match against `rival4` is running in portrait
+- **THEN** the label names Mme Gloss and fits its box
 
 ### Requirement: Persona per match
 At the start of each match, a rival SHALL draw a persona from its own seeded stream, inside the ranges its profile sets. The persona SHALL set the plan the rival starts with (build, rush or paint), its risk (how high it lets its stack get and how long a chain it holds out for), its patience (how long it waits in place before soft-dropping), one or two preferred colors, and a preferred area of the board (left, center or right). The persona SHALL stay the same for the whole match; only adaptation and plan switches change how it plays after that.

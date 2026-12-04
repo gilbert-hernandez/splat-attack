@@ -6,7 +6,7 @@ Defines the developer keys that set up, slow down and end a match while testing,
 ## Requirements
 
 ### Requirement: Debug keys
-In development builds a match SHALL have keys to set the next pair, load a prepared board, freeze the clock, step one tick, fast-forward, send a row of gunk to the player's or the rival's board, fill the player's or the rival's meter, move to the next rival, force a win and force the end, and SHALL list them on screen. They SHALL do nothing while paused and in production builds. Prepared boards MAY include stains and gunk. At least one SHALL set up a stain match, at least one SHALL set up a gunk crack and a gunk clear, and at least one SHALL set up a Bomb.
+In development builds a match SHALL have keys to set the next pair, load a prepared board, freeze the clock, step one tick, fast-forward, send a row of gunk to the player's or the rival's board, fill the player's or the rival's meter, move to the next rival, force a win, force the end, start or end the rival's bout of inspiration, and show or hide a frames-per-second readout, and SHALL list them on screen. They SHALL do nothing while paused and in production builds. Prepared boards MAY include stains and gunk. At least one SHALL set up a stain match, at least one SHALL set up a gunk crack and a gunk clear, and at least one SHALL set up a Bomb.
 
 #### Scenario: Set the next pair
 - **WHEN** two color keys are pressed
@@ -55,6 +55,14 @@ In development builds a match SHALL have keys to set the next pair, load a prepa
 #### Scenario: Force the end
 - **WHEN** the end key is pressed
 - **THEN** the player's board tops out and the match ends through the normal game-over and result
+
+#### Scenario: Force inspiration
+- **WHEN** the inspiration key is pressed in a Ladder match while the rival is in a slump
+- **THEN** a bout starts from the rival's next pair, with its tell, and the match has no replay; pressed again, the bout ends from the next pair; in Endless the key does nothing
+
+#### Scenario: FPS readout
+- **WHEN** the FPS key is pressed
+- **THEN** a readout of frames per second, averaged over the last second, shows in a corner until the key is pressed again
 
 ### Requirement: Edited matches leave no replay
 A match whose state was changed by a debug key, including sending gunk, filling a meter and forcing a win, SHALL have no replay. Freezing, stepping and fast-forwarding SHALL keep it.

@@ -19,7 +19,7 @@ const MAX_TICKS = 36000;
 const PINNED = {
   rival1: '7199:e8836943',
   rival2: '7049:b7650a9f',
-  rival3: '10899:4ddf72c8',
+  rival3: '9824:984a5e29',
   rival4: '15166:82b415d8',
   rival5: '5651:8586eebd',
 };

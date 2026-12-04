@@ -41,7 +41,7 @@ export const SIM = {
   // lasts minSeconds to maxSeconds of play (90 s: a first-timer loses quickly to the top two rivals). Playtests move the bands; `--quick` checks the order only.
   novice: {
     matches: 100,
-    quickMatches: 20,
+    quickMatches: 50,
     firstBotSeed: 5000,
     bot: { actEvery: 10, dropDelay: 40, mistakePercent: 25, rinseAt: 7, bombRows: 4 },
     bands: [

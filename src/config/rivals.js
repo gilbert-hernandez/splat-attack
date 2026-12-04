@@ -180,7 +180,7 @@ export const RIVALS = [
     },
     adapt: { threat: 0, meter: 15, gap: 0, gapPoints: 3000, gunk: 20 },
     mood: {
-      slump: { pacePercent: 70, flattenPercent: 80, blunderPercent: 45, lookahead: 1, fireAt: 2 },
+      slump: { pacePercent: 70, flattenPercent: 80, blunderPercent: 55, lookahead: 1, fireAt: 2 },
       gap: [9, 13],
       bout: [3, 5],
       lapGapPercent: 15,

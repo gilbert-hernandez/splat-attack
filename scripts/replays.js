@@ -84,7 +84,8 @@ function ladderRun() {
     const bot = createSparring({ actEvery: 1, dropDelay: 0 });
     return (board) => sparringInput(bot, board);
   };
-  for (let seed = 1; seed <= 200; seed++) {
+  // Up to 2000 seeds: since SA-15's slumps, the unpaced player rarely loses within three matches.
+  for (let seed = 1; seed <= 2000; seed++) {
     const record = runRecord(playRun(createRun('ladder', seed), player, { maxMatches: 3 }), version);
     if (record?.end === 'loss' && record.matches.some((m) => m.outcome === 'win')) return record;
   }

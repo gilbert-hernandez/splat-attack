@@ -14,7 +14,7 @@
 //                 and the report gives each mode's highest score and points per second, for the
 //                 Arcade catalog's score limits. Information only: it checks nothing.
 //   --novice      the novice bot (a stand-in for a first-time player) plays each rival, 100 seeds
-//                 (or 20 with --quick); its win rate must fall from rival to rival and lie in each
+//                 (or 50 with --quick); its win rate must fall from rival to rival and lie in each
 //                 rival's band, and median matches last 90 s to 4 minutes. With --quick, the order only.
 import {
   checks,

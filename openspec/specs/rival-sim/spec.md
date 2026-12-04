@@ -133,7 +133,7 @@ The sim SHALL have a novice bot that stands in for a first-time player. It SHALL
 - **THEN** both matches are identical
 
 ### Requirement: Novice run
-`npm run sim -- --novice` SHALL play the novice on the player's board against each rival from `rival1` to `rival5`, with each rival's variety and moods on, in lap 1, on a fixed list of seeds, 100 matches per rival by default. For each rival it SHALL report the novice's win rate, the average and median match length, and the rival's average share of pairs inspired. With `--quick` it SHALL play 20 matches per rival.
+`npm run sim -- --novice` SHALL play the novice on the player's board against each rival from `rival1` to `rival5`, with each rival's variety and moods on, in lap 1, on a fixed list of seeds, 100 matches per rival by default. For each rival it SHALL report the novice's win rate, the average and median match length, and the rival's average share of pairs inspired. With `--quick` it SHALL play 50 matches per rival: fewer are too noisy for a strict falling order.
 
 #### Scenario: Default novice run
 - **WHEN** a developer runs `npm run sim -- --novice`

@@ -127,6 +127,32 @@ describe('MatchAudio: the rival board', () => {
   });
 });
 
+describe('MatchAudio: the rival inspired', () => {
+  const setup = () => {
+    const played = [];
+    const audio = new MatchAudio({ play: (slug) => (played.push(slug), /** @type {const} */ ('played')) }, board());
+    return { audio, played };
+  };
+
+  it('plays rival-inspired once as each bout starts', () => {
+    const { audio, played } = setup();
+    for (const inspired of [false, true, true, true, false, false, true]) audio.rivalMood(inspired);
+    expect(played).toEqual(['rival-inspired', 'rival-inspired']);
+  });
+
+  it('stays quiet once the match has ended', () => {
+    const { audio, played } = setup();
+    audio.tick(board(), [], [], 'win');
+    played.length = 0;
+    audio.rivalMood(true);
+    expect(played).toEqual([]);
+  });
+
+  it('is never throttled by its own config', () => {
+    expect(AUDIO.sounds['rival-inspired'].minIntervalMs).toBe(0);
+  });
+});
+
 describe('MatchAudio: the end', () => {
   it.each([
     ['over', 'game-over'],

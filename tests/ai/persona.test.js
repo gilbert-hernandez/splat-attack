@@ -102,7 +102,7 @@ describe('persona', () => {
     const bot = createRival('rival5', 3, { plain: true });
     expect(bot.persona).toBeNull();
     expect(bot.plan).toBeNull();
-    expect(bot.dropDelay).toBe(RIVALS[4].pace.dropDelay);
+    expect(bot.lapDropDelay).toBe(RIVALS[4].pace.dropDelay);
   });
 });
 
@@ -197,7 +197,7 @@ describe('near-tie pick', () => {
     let outside = 0;
     const bots = 1000;
     for (let seed = 0; seed < bots; seed++) {
-      const bot = createRival('rival3', seed);
+      const bot = createRival('rival3', seed, { mood: 'inspired' });
       const state = stateWith('rgbypr.\ngbyprg.', { pivot: 3, other: 4 });
       for (let i = 0; i < 400 && bot.target === null; i++) rivalInput(bot, state);
       const order = ranked(bot.job);

@@ -37,6 +37,8 @@ const sounds = {
   rinse: sound(),
   bomb: sound(),
   overtime: sound(),
+  // SA-15: once per bout of inspiration, never dropped for being frequent.
+  'rival-inspired': sound({ maxVoices: 1 }),
   'level-up': sound(),
   'game-over': sound(),
   'match-win': sound(),

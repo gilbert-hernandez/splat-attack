@@ -246,7 +246,7 @@ test('a button and a gesture landing in one touch event both act', async ({ page
 test('switching mode in a landscape Ladder match moves the boards and keeps the match', async ({ page }) => {
   const { finger } = await open(page, LANDSCAPE, 'ladder');
   const playerX = () => page.evaluate(() => /** @type {any} */ (window.__GAME__.scene.getScene('Match')).view.x);
-  expect(await playerX()).toBe(136);
+  expect(await playerX()).toBe(120);
   await page.mouse.click(5, 5);
   await waitFrames(page);
   expect(await playerX()).toBe(64);
@@ -257,7 +257,7 @@ test('switching mode in a landscape Ladder match moves the boards and keeps the 
   });
   await finger.press(400, 200);
   await finger.lift();
-  expect(await playerX()).toBe(136);
+  expect(await playerX()).toBe(120);
   expect(await isActive(page, 'Pause')).toBe(false);
   const after = await page.evaluate(() => {
     const { runner } = /** @type {any} */ (window.__GAME__.scene.getScene('Match'));

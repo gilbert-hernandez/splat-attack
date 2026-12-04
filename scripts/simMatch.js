@@ -22,6 +22,12 @@ function makeBot(name, seed, options = {}) {
     times: new Array(BUCKETS + 1).fill(0),
     /** @returns {number | null} null for the sparring rival, which has no budget */
     maxUnits: () => (sparring ? null : /** @type {any} */ (state).maxUnits),
+    /** @returns {number | null} the rival's share of pairs played inspired, in percent; null for sparring */
+    inspiredShare: () => {
+      if (sparring) return null;
+      const { pairs, inspiredPairs } = /** @type {any} */ (state).mood;
+      return pairs === 0 ? 0 : (100 * inspiredPairs) / pairs;
+    },
     /** @type {any} the rival's own state, or null for the sparring rival */
     rival: sparring ? null : state,
     input(board, opponent) {
@@ -60,14 +66,19 @@ function count(stats, events) {
 }
 
 /**
+ * @typedef {ReturnType<typeof emptyStats> & {maxUnits: number | null, inspiredShare: number | null,
+ *   worstMs: number, times: number[]}} BoardRecord
+ */
+
+/**
  * @typedef {object} MatchRecord
  * @property {number} pairing
  * @property {number} seed
  * @property {number} side the board `a` played: 0 (the player's) or 1
  * @property {'a' | 'b' | 'draw' | 'cut'} winner
  * @property {number} ticks
- * @property {ReturnType<typeof emptyStats> & {maxUnits: number | null, worstMs: number, times: number[]}} a
- * @property {ReturnType<typeof emptyStats> & {maxUnits: number | null, worstMs: number, times: number[]}} b
+ * @property {BoardRecord} a
+ * @property {BoardRecord} b
  */
 
 /**
@@ -91,6 +102,7 @@ export function playMatch({ pairing, a, b, seed, side }, maxTicks) {
   const boardOf = (n) => ({
     ...stats[n],
     maxUnits: bots[n].maxUnits(),
+    inspiredShare: bots[n].inspiredShare(),
     worstMs: bots[n].worstMs,
     times: bots[n].times,
   });

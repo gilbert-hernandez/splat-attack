@@ -29,6 +29,18 @@ export default class MatchAudio {
     this.level = levelAt(state.pairs, state.startLevel);
     this.overtime = false;
     this.ended = false;
+    /** The rival was in a bout of inspiration at the last call. */
+    this.inspired = false;
+  }
+
+  /**
+   * Plays `rival-inspired` as a bout of inspiration starts (SA-15). Call it every tick with the rival's
+   * mood; it plays once per bout.
+   * @param {boolean} inspired
+   */
+  rivalMood(inspired) {
+    if (inspired && !this.inspired && !this.ended) this.sfx.play('rival-inspired');
+    this.inspired = inspired;
   }
 
   /**

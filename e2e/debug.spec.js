@@ -38,15 +38,15 @@ test('B loads boards in turn and play continues', async ({ page }) => {
   await advance(page, 100, 16);
   const { queue } = await matchState(page);
   const counts = new Set();
-  // Every prepared board once (chain, top-out, stains, gunk, bomb, mid-game), so the next press wraps to chain.
-  for (let i = 0; i < 6; i++) {
+  // Every prepared board once (chain, top-out, stains, gunk, bomb, mid-game, colors), so the next press wraps to chain.
+  for (let i = 0; i < 7; i++) {
     await press(page, 'KeyB');
     const state = await matchState(page);
     expect(state).toMatchObject({ phase: 'falling', queue, chain: 0, pair: { col: 3, row: 2 } });
     counts.add(state.grid.filter(Boolean).length);
     await advance(page, 1, 0);
   }
-  expect(counts.size).toBe(6);
+  expect(counts.size).toBe(7);
   expect((await runner(page)).hasReplay).toBe(false);
   const { pairs } = await matchState(page);
   await advance(page, 60, 16);

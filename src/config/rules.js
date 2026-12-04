@@ -3,7 +3,7 @@
 
 // Rises with any change to scores, outcomes or rival behavior. Scores and run records compare only
 // within one rulesVersion; the stored replays and run fail the tests if a change forgets it.
-export const RULES_VERSION = 1;
+export const RULES_VERSION = 2;
 
 export const RULES = {
   columns: 7,

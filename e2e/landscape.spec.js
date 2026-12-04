@@ -1,6 +1,15 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { advance, advanceToEnd, clickButton, openGame, openPause, startStopped, waitForScene } from './support.js';
+import {
+  advance,
+  advanceToEnd,
+  clickButton,
+  openGame,
+  openPause,
+  startStopped,
+  waitForScene,
+  waitFrames,
+} from './support.js';
 
 // Every object's place at 960x540, compared with a stored fixture. If a move is intended, run
 // `UPDATE_LANDSCAPE=1 npx playwright test landscape` and review the diff.
@@ -46,6 +55,8 @@ test('every object is where it was at 960x540', async ({ page }) => {
     await waitForScene(page, 'Title');
   }
   await advanceToEnd(page);
+  // The portraits take up their end poses on the next frame.
+  await waitFrames(page, 2);
   actual['Match over'] = await places(page, 'Match');
   await advance(page, 60, 0);
   await waitForScene(page, 'Result');

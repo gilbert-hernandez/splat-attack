@@ -7,16 +7,28 @@ import { COLUMNS, EMPTY, ROWS, applyGravity, cellAt, isColor, setCell } from '..
 import { DOWN, LEFT, RIGHT, UP, otherCell } from '../core/pair.js';
 import { findGroups, splatPoints } from '../core/splat.js';
 
-/** The best { col, orientation } for the state's falling pair. */
-export function planPair(state) {
-  let best = null;
+/** Every legal { col, orientation, value } for the state's falling pair, in a fixed order. */
+export function placements(state) {
+  const list = [];
   for (const orientation of [UP, RIGHT, DOWN, LEFT]) {
     for (let col = 0; col < COLUMNS; col++) {
       const value = evaluate(state, col, orientation);
-      if (value !== null && (best === null || value > best.value)) best = { col, orientation, value };
+      if (value !== null) list.push({ col, orientation, value });
     }
   }
+  return list;
+}
+
+/** The best placement among `list` (the first on a tie), or null if there is none. */
+export function bestOf(list) {
+  let best = null;
+  for (const p of list) if (best === null || p.value > best.value) best = p;
   return best;
+}
+
+/** The best { col, orientation } for the state's falling pair. */
+export function planPair(state) {
+  return bestOf(placements(state));
 }
 
 /** This tick's input toward a plan: turn, then move, then drop. */

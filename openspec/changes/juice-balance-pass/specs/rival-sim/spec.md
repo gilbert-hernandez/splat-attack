@@ -24,7 +24,7 @@ The sim SHALL have a novice bot that stands in for a first-time player. It SHALL
 The novice run SHALL check that:
 - the novice's win rate falls from each rival to the next, from `rival1` to `rival5`;
 - it lies within each rival's configured target band, starting at 55–80% against `rival1`, 40–65% against `rival2`, 25–50% against `rival3`, 15–40% against `rival4` and 5–25% against `rival5`;
-- the median match length against every rival is between 120 and 240 seconds of play.
+- the median match length against every rival is between 90 and 240 seconds of play.
 
 It SHALL exit non-zero and name each failing check and rival. With `--quick` it SHALL check only the falling order. The target bands SHALL be configuration, so playtests can move them.
 
@@ -37,6 +37,22 @@ It SHALL exit non-zero and name each failing check and rival. With `--quick` it 
 - **THEN** the run exits non-zero naming `rival2` and the length check
 
 ## MODIFIED Requirements
+
+### Requirement: Pass checks
+The sim SHALL check that every rival from `rival2` to `rival5` wins at least 55% of its matches against the rival below it. `rival1` against the sparring rival SHALL be reported but not checked: `rival1` is held to the novice run's band instead, because the sparring rival plays better than a first-time player. With `--quick`, it SHALL play 20 matches per pairing and check only that each rival from `rival2` to `rival5` wins more than half of its matches against the one below. The sim SHALL exit non-zero and name each failing check when a check fails, and SHALL skip checks for pairings it didn't play.
+
+#### Scenario: Strength order broken
+- **WHEN** a change makes `rival3` win fewer than 55% of its matches against `rival2`
+- **THEN** `npm run sim` exits non-zero naming that pairing
+
+#### Scenario: Quick run
+- **WHEN** a developer runs `npm run sim -- --quick`
+- **THEN** it plays 20 matches per default pairing, checks the order only, and exits zero when the order holds
+
+#### Scenario: Sparring pairing reported only
+- **WHEN** `rival1` wins 8% of its matches against the sparring rival
+- **THEN** the report shows that pairing and no check fails for it
+
 
 ### Requirement: Report
 For each pairing, the sim SHALL report:

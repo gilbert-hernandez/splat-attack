@@ -28,6 +28,15 @@
 //   - openCells: the margin applies while the board holds at most this many cells.
 // - adapt: how strongly it reacts, in percent, to the player's threat, the player's full meter, the
 //   score gap (beyond gapPoints) and its own pending gunk.
+//
+// Mood (SA-15; src/ai/mood.js). The profile above is the rival at its best, while inspired. It plays
+// most of a match in a slump, then has bouts of inspiration, both counted in pairs it spawns. A `plain`
+// rival has moods too.
+// - mood.slump: pacePercent lengthens actEvery and dropDelay; flattenPercent moves pickWeights toward
+//   an even spread; blunderPercent of pairs play any move that doesn't top it out; lookahead and fireAt
+//   cap the profile's (never above them).
+// - mood.gap: each slump's length in pairs, [min, max]; mood.bout: each bout's. A match starts in a
+//   slump. mood.lapGapPercent shrinks slumps per lap after the first, never below one pair.
 // View-only fields, not read by the AI:
 // - name: the character's name (david's art, SA-19 to SA-25), shown with the style name.
 // - paintColor: the character's paint, which tints its attack glob.
@@ -74,6 +83,12 @@ export const RIVALS = [
       openCells: 24,
     },
     adapt: { threat: 10, meter: 10, gap: 10, gapPoints: 3000, gunk: 10 },
+    mood: {
+      slump: { pacePercent: 60, flattenPercent: 100, blunderPercent: 66, lookahead: 1, fireAt: 1 },
+      gap: [10, 16],
+      bout: [3, 5],
+      lapGapPercent: 15,
+    },
   },
   {
     id: 'rival2',
@@ -116,6 +131,12 @@ export const RIVALS = [
       openCells: 24,
     },
     adapt: { threat: 20, meter: 15, gap: 15, gapPoints: 3000, gunk: 20 },
+    mood: {
+      slump: { pacePercent: 40, flattenPercent: 80, blunderPercent: 65, lookahead: 1, fireAt: 1 },
+      gap: [9, 14],
+      bout: [3, 5],
+      lapGapPercent: 15,
+    },
   },
   {
     id: 'rival3',
@@ -158,6 +179,12 @@ export const RIVALS = [
       openCells: 24,
     },
     adapt: { threat: 0, meter: 15, gap: 0, gapPoints: 3000, gunk: 20 },
+    mood: {
+      slump: { pacePercent: 70, flattenPercent: 80, blunderPercent: 45, lookahead: 1, fireAt: 2 },
+      gap: [9, 13],
+      bout: [3, 5],
+      lapGapPercent: 15,
+    },
   },
   {
     id: 'rival4',
@@ -200,6 +227,12 @@ export const RIVALS = [
       openCells: 24,
     },
     adapt: { threat: 0, meter: 20, gap: 20, gapPoints: 3000, gunk: 25 },
+    mood: {
+      slump: { pacePercent: 60, flattenPercent: 80, blunderPercent: 35, lookahead: 2, fireAt: 4 },
+      gap: [8, 12],
+      bout: [3, 5],
+      lapGapPercent: 15,
+    },
   },
   {
     id: 'rival5',
@@ -242,6 +275,12 @@ export const RIVALS = [
       openCells: 24,
     },
     adapt: { threat: 30, meter: 25, gap: 25, gapPoints: 3000, gunk: 30 },
+    mood: {
+      slump: { pacePercent: 160, flattenPercent: 80, blunderPercent: 67, lookahead: 1, fireAt: 1 },
+      gap: [7, 10],
+      bout: [4, 5],
+      lapGapPercent: 15,
+    },
   },
 ];
 

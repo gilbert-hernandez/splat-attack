@@ -1,5 +1,5 @@
 // `npm run sim`: headless bot-vs-bot versus matches on fixed seeds, reporting each pairing and
-// checking that the rivals get stronger from rival1 to rival5.
+// checking that the rivals get stronger from rival1 to rival5 (rival1 against sparring is reported only).
 //   --matches N   matches per pairing (default 100, or 20 with --quick)
 //   --rivals 3,4  only these rivals: each against the one below it if listed, rival1 against sparring
 //   --seed N      the first seed (default 1)
@@ -13,6 +13,9 @@
 //   --scores      two bots play whole Ladder and Endless runs (default 20 seeds, or 4 with --quick)
 //                 and the report gives each mode's highest score and points per second, for the
 //                 Arcade catalog's score limits. Information only: it checks nothing.
+//   --novice      the novice bot (a stand-in for a first-time player) plays each rival, 100 seeds
+//                 (or 20 with --quick); its win rate must fall from rival to rival and lie in each
+//                 rival's band, and median matches last 90 s to 4 minutes. With --quick, the order only.
 import {
   checks,
   format,
@@ -24,6 +27,7 @@ import {
   varietyChecks,
 } from './simCore.js';
 import { farmingChecks, formatFarming, summarizeFarming } from './simFarming.js';
+import { formatNovice, noviceChecks, summarizeNovice } from './simNovice.js';
 import { formatScores, summarizeScores } from './simScores.js';
 
 const started = performance.now();
@@ -33,6 +37,10 @@ let results;
 if (options.scores) {
   results = [];
   console.log(formatScores(summarizeScores(records)));
+} else if (options.novice) {
+  const summary = summarizeNovice(records, options);
+  results = noviceChecks(summary, options);
+  console.log(formatNovice(summary, results));
 } else if (options.farming) {
   const summary = summarizeFarming(records);
   results = farmingChecks(summary);

@@ -191,32 +191,33 @@ Sound effects are original ZzFX presets made with the arcade-sfx MCP (the same e
 - **Whose board:** gameplay sounds play for the player's board only. The rival is heard through `gunk-incoming`, so a versus match doesn't play two boards' worth of sounds.
 - **Levels:** frequent sounds (`move`, `rotate`, `land`, `splat`, `gunk-crack`, `ui-hover`) stay quiet and short. The game also throttles them.
 
-| Slug            | Trigger                                                                   | Notes                                       |
-| --------------- | ------------------------------------------------------------------------- | ------------------------------------------- |
-| `move`          | the player's pair shifts a column                                         | tiny tick; plays constantly                 |
-| `rotate`        | the player's pair rotates (kicks and flips too)                           | short chirp                                 |
-| `land`          | the player's pair locks (`lock`)                                          | soft plop                                   |
-| `splat`         | a group splats on the player's board (`splat`, every chain step)          | wet squish                                  |
-| `chain`         | chain step 2 and up, with `splat`                                         | rising ding; one step higher per chain step |
-| `big-chain`     | a player chain of 4 or more ends (`chainEnd`)                             | short fanfare                               |
-| `gunk-crack`    | a splat cracks gunk on the player's board (`gunkHit`, nothing cleared)    | crunch                                      |
-| `gunk-break`    | a splat clears gunk on the player's board (`gunkHit` with `cleared`)      | crumble                                     |
-| `attack-send`   | the player sends gunk (`attack`, `sent` > 0)                              | whoosh                                      |
-| `gunk-cancel`   | the player's attack only cancels pending gunk (`cancelled` > 0, `sent` 0) | deflect zap                                 |
-| `gunk-incoming` | the rival sends gunk at the player, or overtime adds to the player's gunk | low warning buzz                            |
-| `gunk-drop`     | pending gunk lands on the player's board (`drop`)                         | heavy thud                                  |
-| `meter-full`    | the player's paint meter fills (`meter` that reaches full)                | shimmer                                     |
-| `rinse`         | the player fires Rinse (`rinse`)                                          | water swoosh                                |
-| `bomb`          | the player fires Bomb (`bomb`)                                            | explosion; the loudest sound                |
-| `overtime`      | overtime starts in a versus match (first `overtime`)                      | two-tone alarm                              |
-| `level-up`      | the player's level goes up                                                | rising arpeggio                             |
-| `game-over`     | an Endless run tops out (GAME OVER)                                       | falling tune                                |
-| `match-win`     | the player wins a Ladder match (YOU WIN)                                  | fanfare                                     |
-| `match-lose`    | the player loses a Ladder match (YOU LOSE)                                | sad slide                                   |
-| `match-draw`    | a Ladder match is a draw (DRAW)                                           | neutral chime                               |
-| `new-best`      | the result screen shows a new best                                        | sparkle                                     |
-| `match-start`   | a match begins (Endless start, or START on the ladder screen)             | "go" beep                                   |
-| `pause`         | the match pauses (Esc, pause button, focus lost)                          | soft drop-off                               |
-| `ui-hover`      | pointer or keyboard focus moves onto a menu button                        | very quiet tick                             |
-| `ui-click`      | a menu button is chosen                                                   | click up                                    |
-| `ui-back`       | BACK, quit, or Esc out of a menu                                          | click down                                  |
+| Slug             | Trigger                                                                   | Notes                                       |
+| ---------------- | ------------------------------------------------------------------------- | ------------------------------------------- |
+| `move`           | the player's pair shifts a column                                         | tiny tick; plays constantly                 |
+| `rotate`         | the player's pair rotates (kicks and flips too)                           | short chirp                                 |
+| `land`           | the player's pair locks (`lock`)                                          | soft plop                                   |
+| `splat`          | a group splats on the player's board (`splat`, every chain step)          | wet squish                                  |
+| `chain`          | chain step 2 and up, with `splat`                                         | rising ding; one step higher per chain step |
+| `big-chain`      | a player chain of 4 or more ends (`chainEnd`)                             | short fanfare                               |
+| `gunk-crack`     | a splat cracks gunk on the player's board (`gunkHit`, nothing cleared)    | crunch                                      |
+| `gunk-break`     | a splat clears gunk on the player's board (`gunkHit` with `cleared`)      | crumble                                     |
+| `attack-send`    | the player sends gunk (`attack`, `sent` > 0)                              | whoosh                                      |
+| `gunk-cancel`    | the player's attack only cancels pending gunk (`cancelled` > 0, `sent` 0) | deflect zap                                 |
+| `gunk-incoming`  | the rival sends gunk at the player, or overtime adds to the player's gunk | low warning buzz                            |
+| `gunk-drop`      | pending gunk lands on the player's board (`drop`)                         | heavy thud                                  |
+| `meter-full`     | the player's paint meter fills (`meter` that reaches full)                | shimmer                                     |
+| `rinse`          | the player fires Rinse (`rinse`)                                          | water swoosh                                |
+| `bomb`           | the player fires Bomb (`bomb`)                                            | explosion; the loudest sound                |
+| `overtime`       | overtime starts in a versus match (first `overtime`)                      | two-tone alarm                              |
+| `rival-inspired` | the rival's bout of inspiration starts (SA-15)                            | rising, wobbling swell                      |
+| `level-up`       | the player's level goes up                                                | rising arpeggio                             |
+| `game-over`      | an Endless run tops out (GAME OVER)                                       | falling tune                                |
+| `match-win`      | the player wins a Ladder match (YOU WIN)                                  | fanfare                                     |
+| `match-lose`     | the player loses a Ladder match (YOU LOSE)                                | sad slide                                   |
+| `match-draw`     | a Ladder match is a draw (DRAW)                                           | neutral chime                               |
+| `new-best`       | the result screen shows a new best                                        | sparkle                                     |
+| `match-start`    | a match begins (Endless start, or START on the ladder screen)             | "go" beep                                   |
+| `pause`          | the match pauses (Esc, pause button, focus lost)                          | soft drop-off                               |
+| `ui-hover`       | pointer or keyboard focus moves onto a menu button                        | very quiet tick                             |
+| `ui-click`       | a menu button is chosen                                                   | click up                                    |
+| `ui-back`        | BACK, quit, or Esc out of a menu                                          | click down                                  |

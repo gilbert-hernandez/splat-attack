@@ -28,7 +28,7 @@ See proposal.md for why. The current state this design works from:
 
 ### 1. Inspired = today's profile; the slump is an overlay
 
-The profile as tuned today becomes the rival's *inspired* ceiling. A new `mood.slump` block weakens it: `pacePercent` (lengthens action interval and drop delay), `flattenPercent` (moves `pickWeights` toward uniform), `lookahead` (cap), and `fireAt` (cap on `fire.at`, not below 1). It applies inside `pairProfile`, before the persona's risk and adaptation, so styles and plan overlays work the same in both moods. The drop delay and action interval are worked out per pair instead of once in `createRival`, because they now depend on the mood.
+The profile as tuned today becomes the rival's *inspired* ceiling. A new `mood.slump` block weakens it: `pacePercent` (lengthens action interval and drop delay), `flattenPercent` (moves `pickWeights` toward uniform), `blunderPercent` (that share of pairs plays any move that doesn't top it out, drawn from the mood stream), `lookahead` (cap), and `fireAt` (cap on `fire.at`, not below 1). Blunders were added during tuning: flattening the top four picks and slowing down weren't enough for ROOKIE to lose to the novice, and a random non-losing move is closer to how a person misplays. It applies inside `pairProfile`, before the persona's risk and adaptation, so styles and plan overlays work the same in both moods. The drop delay and action interval are worked out per pair instead of once in `createRival`, because they now depend on the mood.
 
 *Alternative:* two full profiles per rival. Rejected: it doubles the tuning surface, and the two copies would drift apart.
 
@@ -44,9 +44,11 @@ The engine is shared with Endless and replays, and moods are AI state, not rules
 
 ### 4. Novice bot for human-facing checks
 
-`src/ai/novice.js` builds on the sparring bot's shape: it plans the falling pair only, with a greedy evaluation, and fires the meter like sparring. It acts slower (`actEvery`, `dropDelay` in `src/config/sim.js`), and on `mistakePercent` of pairs it plays a seeded random legal placement. Its config and the novice target bands live in a new `src/config/sim.js`. It is sim-only data and doesn't affect results, but it sits beside the other tunables so playtests can move the bands. The novice always takes the player's board, and the rival plays lap 1 with variety and moods on.
+`src/ai/novice.js` builds on the sparring bot's shape: it plans the falling pair only, with a greedy evaluation, and fires the meter like sparring. It acts slower (`actEvery`, `dropDelay` in `src/config/sim.js`), and on `mistakePercent` of pairs it plays a seeded random legal placement. Its settings and the novice target bands live in `SIM.novice` in `scripts/simConfig.js`, beside the other sim settings: tooling, not rules, so playtests can move the bands. The novice always takes the player's board, and the rival plays lap 1 with variety and moods on.
 
-Tuning order: `rival1` slump until the novice lands in its band, then up the ladder. Then check the neighbor (60%), variety and farming checks. Last, tune overtime (`startTick`, `everyTicks`) until novice medians are 120–240 s. If the neighbor check can't hold at 60% with human-beatable rivals, stop and ask Gilbert. Don't loosen it silently.
+Tuning order: `rival1` slump until the novice lands in its band, then up the ladder. Then check the neighbor, variety and farming checks. Last, tune overtime if novice medians fall outside the length band.
+
+**Resolved with Gilbert (2026-12-03), once tuning hit the conflict:** a beatable ROOKIE beats the sparring rival only about 8% of the time, so the `rival1` vs sparring check is now information only and the novice band replaces it. A beatable ACE beat BUILDER only 52–54%, so the neighbor check is now 55%. Novice matches against BUILDER and ACE end in about 105 s on median, because their bouts finish a first-timer quickly, so the length floor is now 90 s. Overtime didn't need a change: every novice median ends before 3:00.
 
 ### 5. Shake by camera scroll, steady items opt out
 
@@ -72,6 +74,8 @@ Strengths (config): gunk landed `2 + count/4` px (max 6), Bomb 5, chain step k�
 
 Every Silkscreen size in `src/config/layout.js` and the inline scene styles moves into layout or `FLOW` and snaps to 8, 16, 24, 32, 40, 48, 56 or 72. Portrait's 21 → 24 where it fits, else 16. A unit test walks layout text entries (a short list of non-text `size` keys is excluded: the ladder windows and the logo image). An e2e test checks every Silkscreen `Text` in each scene, in landscape and portrait. Layout fit tests decide each rounding.
 
+**Resolved with Gilbert (2026-12-03):** the touch landscape result rows stay at 21 px, the one exception. At 24 the breakdown and stats columns need about 720 px, wider than the panel, and 16 is about 9 CSS px on the smallest phone. To fit 24 px elsewhere, the touch landscape player side (board, next boxes, score panel) moves 16 px toward the buttons so the readout column is 168 px, the portrait HUD widens to the free top-left corner, and the portrait gunk strip gives the rival label 16 px (it still holds six icons).
+
 ### 10. REACHED row
 
 `FLOW.result.reachedValue` becomes `L{lap} {name}`, using the rival's `name` (`L2 BO`). It's the same width class as the short rival label, which already fits portrait.
@@ -87,9 +91,9 @@ Every Silkscreen size in `src/config/layout.js` and the inline scene styles move
 ## Risks / Trade-offs
 
 - [The novice isn't a person] → Bands are config. Gilbert and the testers play Ladder runs before archive, and their results move the bands, recorded on SA-15.
-- [Slumps squeeze rivals together, so neighbor checks fail] → Tune each rival's slump separately. Higher rivals get milder slumps and more frequent bouts. Ask Gilbert before loosening the 60% check.
+- [Slumps squeeze rivals together, so neighbor checks fail] → Each rival's slump is tuned separately, and higher rivals get more frequent bouts. The check is 55% (Gilbert's call).
 - [Weaker rivals make stalling pay] → The farming check still runs in `npm test` and `--farming`. Overtime tuning is the lever.
-- [Matches get longer against weaker rivals] → The length check covers novice medians. Overtime is tuned last.
+- [Matches get longer against weaker rivals] → The length check covers novice medians (90–240 s). Overtime is tuned last if needed.
 - [Sim time grows] → CI adds only `--novice --quick` (100 matches, order check). The full novice run is a local step in tasks.
 - [Bouts feel random or unfair] → They're announced with sight and sound, last a few pairs, and the player can see them coming in the label. Playtest feedback can change gap and bout ranges without code changes.
 - [Shake makes touch harder] → Touch buttons use scroll factor 0, and shake is short and capped.

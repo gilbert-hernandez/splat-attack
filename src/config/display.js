@@ -24,7 +24,11 @@ export const DEBUG = {
     KeyV: 'rival',
     KeyW: 'win',
     KeyR: 'end',
+    KeyN: 'inspire',
+    KeyU: 'fps',
   },
-  hint: '1-5 twice: next pair · B board · P freeze · . step · F fast · G/H gunk you/rival · I/O meter you/rival · V rival · W win · R end',
+  hint: '1-5 twice: next pair · B board · P freeze · . step · F fast · G/H gunk you/rival · I/O meter you/rival · V rival · W win · R end · N inspire · U fps',
+  // The FPS readout (U): Phaser's frame rate, averaged over about the last second.
+  fps: { x: 8, y: 8, color: '#fde047' },
   fastRate: 8,
 };

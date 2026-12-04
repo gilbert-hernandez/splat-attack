@@ -239,7 +239,7 @@ it('touch mode moves only the landscape Ladder boards, HUD, text and result', ()
   const { touch, ...keyboard } = /** @type {any} */ (landscape('keyboard'));
   const touched = landscape('touch');
   expect(touched.mode).toBe('touch');
-  expect(touched.match.ladder.player.x).toBe(136);
+  expect(touched.match.ladder.player.x).toBe(120);
   expect(
     withoutText({ ...touched, mode: 'keyboard', match: { ...touched.match, ladder: keyboard.match.ladder } }),
   ).toEqual(withoutText(keyboard));
@@ -328,7 +328,7 @@ describe('text is readable on the smallest windows', () => {
 
   it('keyboard landscape keeps its sizes', () => {
     const { title, result } = landscape('keyboard');
-    expect([title.hint.size, title.start.size, result.stats.size]).toEqual([14, 18, 16]);
+    expect([title.hint.size, title.start.size, result.stats.size]).toEqual([16, 16, 16]);
   });
 });
 
@@ -393,6 +393,14 @@ describe('HUD', () => {
         if (name === 'panel') continue;
         expect(fits(name, place), `${mode} ${name}`).toBe(true);
       }
+    }
+  });
+
+  it.each(layouts)('%s: the chain readout fits at its largest step size', (_name, /** @type {any} */ layout) => {
+    const grow = Math.max(...FLOW.chainSteps.map((s) => s.grow));
+    for (const mode of ['ladder', 'endless']) {
+      const { chain } = layout.ui[mode];
+      expect(fits('chain', { ...chain, size: chain.size + grow }), mode).toBe(true);
     }
   });
 
@@ -503,7 +511,8 @@ describe('result', () => {
     `${words.gunkSent} 99,999`,
     `${words.time} 99:59:59`,
     `${words.rivalsBeaten} 999`,
-    `${words.reached} ${words.reachedValue.replace('{lap}', '10').replace('{number}', '5')}`,
+    // The longest name, at a two-digit lap.
+    ...RIVALS.map((r) => `${words.reached} ${words.reachedValue.replace('{lap}', '10').replace('{name}', r.name)}`),
   ];
   const BUTTON = { width: 160, height: 48 };
 

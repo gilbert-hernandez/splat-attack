@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { INPUT, SPAWN, createState, spawn, step } from '../../src/core/engine.js';
-import { applyGravity, isFree } from '../../src/core/grid.js';
+import { CRACKED, GUNK, applyGravity, isFree } from '../../src/core/grid.js';
 import { findGroups } from '../../src/core/splat.js';
 import { BOARDS, parseBoard, parseStains } from '../../src/debug/boards.js';
 
@@ -15,6 +15,13 @@ const start = (name) => {
 };
 
 describe('debug boards', () => {
+  it('the colors board shows every paint color as a blob and as a stain, with both kinds of gunk', () => {
+    const { text, stains } = BOARDS.find((b) => b.name === 'colors');
+    const cells = new Set(parseBoard(text).filter(Boolean));
+    for (const value of [1, 2, 3, 4, 5, GUNK, CRACKED]) expect(cells.has(value), String(value)).toBe(true);
+    expect(new Set(parseStains(stains).filter(Boolean))).toEqual(new Set([1, 2, 3, 4, 5]));
+  });
+
   it.each(BOARDS)('$name is settled, has no group and leaves the spawn cell free', ({ text }) => {
     const grid = parseBoard(text);
     expect(applyGravity(grid)).toEqual([]);

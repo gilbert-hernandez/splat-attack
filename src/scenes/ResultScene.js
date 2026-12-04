@@ -44,10 +44,10 @@ export default class ResultScene extends Phaser.Scene {
     const placeholders = this.registry.get('placeholders') ?? [];
     const panel = addPlate(this, 'ui_result_panel');
     const first = this.model('long');
-    this.headingText = text(36, first.heading);
-    this.modeText = text(18);
-    this.scoreText = text(28, `${first.total.label} ${first.total.value}`);
-    this.noteText = text(18);
+    this.headingText = text(40, first.heading);
+    this.modeText = text(16);
+    this.scoreText = text(32, `${first.total.label} ${first.total.value}`);
+    this.noteText = text(16);
     const rows = (list) => list.map(({ label, value }) => ({ label: text(16, label, 0), value: text(16, value, 1) }));
     this.breakdownRows = rows(first.breakdown);
     this.statRows = rows(first.stats);

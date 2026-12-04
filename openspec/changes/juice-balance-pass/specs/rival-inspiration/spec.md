@@ -7,7 +7,7 @@ Makes CPU rivals beatable by people: each rival plays most of a match in a weake
 ## ADDED Requirements
 
 ### Requirement: Slump and inspired moods
-A rival SHALL always be in one of two moods. *Inspired*, it SHALL play with its full profile. In a *slump*, it SHALL play with its profile weakened by its slump settings, which SHALL be able to slow its pace by a percentage, flatten how often it settles for weaker moves, cap its lookahead, and lower the chain length it holds out for. A match SHALL start in a slump. A mood SHALL take effect from the next pair the rival plans, never mid-pair.
+A rival SHALL always be in one of two moods. *Inspired*, it SHALL play with its full profile. In a *slump*, it SHALL play with its profile weakened by its slump settings, which SHALL be able to slow its pace by a percentage, flatten how often it settles for weaker moves, play a random move that doesn't top it out on a share of pairs, cap its lookahead, and lower the chain length it holds out for. A match SHALL start in a slump. A mood SHALL take effect from the next pair the rival plans, never mid-pair.
 
 #### Scenario: Starts in a slump
 - **WHEN** a Ladder match starts

@@ -56,4 +56,49 @@ export const VIEW = {
   choicePanelColor: 0x14121f,
   choicePanelAlpha: 0.85,
   bombOutline: { width: 2, color: 0xffffff, alpha: 0.9 },
+  // Screen shake (SA-15), on the player's board's events only, in game pixels. A drop shakes
+  // drop + gunk / dropPer (at most dropMax), a Bomb bomb, a chain step k from chainFrom shakes
+  // k + chainAdd, topping out over. A shake never goes past max and fades to still over ticks. The
+  // pattern is a fixed cycle of directions (one per tick), scaled by the strength.
+  shake: {
+    ticks: 18,
+    max: 8,
+    strengths: { drop: 2, dropPer: 4, dropMax: 6, bomb: 5, chainFrom: 3, chainAdd: 1, over: 8 },
+    pattern: [
+      [1, 0],
+      [-1, 0.5],
+      [0.5, -1],
+      [-0.5, 1],
+      [1, 0.5],
+      [-1, -0.5],
+    ],
+  },
+  // The chain readout punches in on each step (SA-15): from scale down to 1 over ticks.
+  chainPunch: { scale: 1.5, ticks: 8 },
+  // Score popups (SA-15) over the player's board: each chain step's points rise `rise` pixels over
+  // `ticks` and fade over the last fadeTicks. At most max show; the oldest gives way. Text size is the
+  // last tier the points reach.
+  popups: {
+    ticks: 45,
+    fadeTicks: 15,
+    rise: 16,
+    max: 4,
+    tiers: [
+      { points: 0, size: 16 },
+      { points: 500, size: 24 },
+      { points: 2000, size: 32 },
+    ],
+    depth: 10,
+  },
+  // The rival's inspiration tell (SA-15): the callout over its board shows for calloutTicks, punching in
+  // from punch.scale over punch.ticks, at the first of sizes that fits the board's width, this far down
+  // the visible rows. The rival label is tinted its paint color and pulses while the bout lasts.
+  inspire: {
+    calloutTicks: 75,
+    punch: { scale: 1.5, ticks: 8 },
+    sizes: [16, 8],
+    rowFraction: 0.25,
+    pulse: { ticks: 30, minAlpha: 0.55 },
+    depth: 60,
+  },
 };

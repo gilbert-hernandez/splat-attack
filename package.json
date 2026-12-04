@@ -1,7 +1,7 @@
 {
   "name": "splat-attack",
   "private": true,
-  "version": "0.2.3",
+  "version": "0.2.4",
   "type": "module",
   "description": "Splat Attack: a score-chasing falling-pair versus puzzle game (Phaser 4 + Vite).",
   "license": "MIT",
@@ -23,7 +23,8 @@
     "release:archive": "node scripts/release-archive.js",
     "package": "node scripts/package.js",
     "sim": "node scripts/sim.js",
-    "verify": "node scripts/verify.js"
+    "verify": "node scripts/verify.js",
+    "colorblind": "node scripts/colorblind.js"
   },
   "dependencies": {
     "phaser": "4.2.1"

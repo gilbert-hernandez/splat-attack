@@ -49,6 +49,15 @@ export const FLOW = {
   // The match HUD's words, and how long the chain readout stays after a chain ends.
   hud: { match: 'MATCH', level: 'LEVEL', best: 'BEST', noBest: '–', chain: 'CHAIN ×{n}' },
   chainHoldTicks: 60,
+  // The chain readout's look by step (SA-15): from step `from`, its box's size plus `grow`, in `color`.
+  chainSteps: [
+    { from: 2, grow: 0, color: '#ffffff' },
+    { from: 3, grow: 0, color: '#fde047' },
+    { from: 4, grow: 8, color: '#fb923c' },
+    { from: 5, grow: 8, color: '#f87171' },
+  ],
+  // Over the rival's board as a bout of inspiration starts (SA-15).
+  inspired: 'INSPIRED!',
   // The result screen's words. {label} is the next rival.
   result: {
     runOver: 'RUN OVER',
@@ -68,7 +77,8 @@ export const FLOW = {
     time: 'TIME',
     rivalsBeaten: 'RIVALS BEATEN',
     reached: 'REACHED',
-    reachedValue: 'L{lap} #{number}',
+    // The lap and the rival's name: L2 BO.
+    reachedValue: 'L{lap} {name}',
     best: 'BEST',
     newBest: 'NEW BEST',
     noBest: '–',

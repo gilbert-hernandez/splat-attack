@@ -3,7 +3,7 @@ import { createRival, rivalInput } from '../ai/rival.js';
 import MatchAudio from '../audio/MatchAudio.js';
 import { bindMuteKey } from '../audio/muteKey.js';
 import { getSfx } from '../audio/Sfx.js';
-import { CONTROLS, DEBUG, DISPLAY, FLOW, RULES, VIEW } from '../config/index.js';
+import { CONTROLS, DEBUG, DISPLAY, FLOW, RIVALS, RULES, VIEW } from '../config/index.js';
 import DebugKeys from '../debug/debugKeys.js';
 import { onLayout, placeText } from '../layout/manager.js';
 import TouchGestures from '../match/gestures.js';
@@ -11,7 +11,7 @@ import MatchInput from '../match/input.js';
 import { storeRun } from '../match/bests.js';
 import { rivalLabel } from '../match/ladder.js';
 import MatchRunner from '../match/runner.js';
-import MatchStats from '../match/stats.js';
+import MatchStats, { formatScore } from '../match/stats.js';
 import { createRun, finishMatch, markEdited, nextMatch, quitRun } from '../run/run.js';
 import TouchButton from '../ui/TouchButton.js';
 import BoardView from '../view/BoardView.js';
@@ -20,6 +20,10 @@ import MeterView from '../view/MeterView.js';
 import PendingView from '../view/PendingView.js';
 import { wallKey } from '../view/scenery.js';
 import FxView from '../view/FxView.js';
+import InspireView from '../view/InspireView.js';
+import { prefersReducedMotion, watchReducedMotion } from '../view/motion.js';
+import ShakeModel from '../view/shakeModel.js';
+import PopupView from '../view/PopupView.js';
 import PortraitView from '../view/PortraitView.js';
 import { addSceneLabel } from './sceneLabel.js';
 
@@ -49,7 +53,13 @@ export default class MatchScene extends Phaser.Scene {
   create() {
     const solo = this.mode === 'endless';
     /** The wall behind everything; its rival and orientation pick the art. */
-    this.wall = this.add.image(0, 0, wallKey(this.mode, this.rival, 'landscape')).setDepth(VIEW.wallDepth);
+    // Steady through a shake (scroll factor 0), so its edges never show.
+    this.wall = this.add
+      .image(0, 0, wallKey(this.mode, this.rival, 'landscape'))
+      .setDepth(VIEW.wallDepth)
+      .setScrollFactor(0);
+    /** The screen shake, from the player's events; applied as the camera's scroll. */
+    this.shake = new ShakeModel();
     /** @type {'landscape' | 'portrait'} */
     this.orientation = 'landscape';
     this.view = new BoardView(this, { frameKey: 'board_frame_player', preview: true });
@@ -59,12 +69,17 @@ export default class MatchScene extends Phaser.Scene {
     this.portraits = new PortraitView(this, !solo);
     this.meters = solo ? [new MeterView(this)] : [new MeterView(this), new MeterView(this)];
     this.chain = new ChainView(this);
+    /** The player's score popups. */
+    this.popups = new PopupView(this, this.view, formatScore);
     this.makeChoicePanel();
     this.rivalText = solo
       ? null
       : this.add
           .text(0, 0, '', { fontFamily: FLOW.fontFamily, color: FLOW.textColor, ...FLOW.textStroke })
-          .setOrigin(0.5);
+          .setOrigin(0.5)
+          .setScrollFactor(0);
+    /** The rival's bouts of inspiration, shown over its board and on its label; null in Endless. */
+    this.inspire = solo ? null : new InspireView(this, this.rivalView, this.rivalText);
     this.gameOverText = this.add
       .text(0, 0, FLOW.endMessages.over, {
         fontFamily: FLOW.fontFamily,
@@ -76,7 +91,8 @@ export default class MatchScene extends Phaser.Scene {
         strokeThickness: 8,
       })
       .setOrigin(0.5)
-      .setDepth(100);
+      .setDepth(100)
+      .setScrollFactor(0);
     this.touch = new TouchGestures();
     // The choice needs the player's live board, read when asked.
     this.keys = new MatchInput({
@@ -87,6 +103,9 @@ export default class MatchScene extends Phaser.Scene {
     });
     this.makeButtons();
     this.debug = DEBUG.enabled ? new DebugKeys(this) : null;
+    this.setReducedMotion(prefersReducedMotion());
+    const unwatch = watchReducedMotion((reduced) => this.setReducedMotion(reduced));
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, unwatch);
     this.startMatch();
     this.listen();
     onLayout(this, (layout, rotated) => this.place(layout, rotated));
@@ -111,13 +130,14 @@ export default class MatchScene extends Phaser.Scene {
       cw: new TouchButton(this, 'cw', { onPress: turn('cw', 'bomb') }),
       pause: new TouchButton(this, 'pause', { onRelease: () => this.openPause() }, true),
     };
-    for (const button of Object.values(this.buttons)) button.setDepth(50);
+    // Steady through a shake, so taps land where the buttons are drawn.
+    for (const button of Object.values(this.buttons)) button.setDepth(50).setScrollFactor(0, 0, true);
     this.showButtons();
   }
 
   /** The meter choice's panel: Rinse on the left, Bomb on the right, over the player's board. */
   makeChoicePanel() {
-    const style = { fontFamily: FLOW.fontFamily, fontSize: '18px', fontStyle: 'bold', color: FLOW.textColor };
+    const style = { fontFamily: FLOW.fontFamily, fontSize: '16px', fontStyle: 'bold', color: FLOW.textColor };
     this.choiceTexts = [0, 1].map((side) => this.add.text(0, 0, '', style).setOrigin(side === 0 ? 1 : 0, 0.5));
     this.choicePanel = this.add
       .container(0, 0, [
@@ -128,6 +148,17 @@ export default class MatchScene extends Phaser.Scene {
       .setVisible(false);
     this.choiceTexts[0].setX(-12);
     this.choiceTexts[1].setX(12);
+  }
+
+  /**
+   * Reduced motion (the system setting): no shake, popup rise or callout punch.
+   * @param {boolean} reduced
+   */
+  setReducedMotion(reduced) {
+    this.reducedMotion = reduced;
+    this.inspire?.setReducedMotion(reduced);
+    this.popups.setReducedMotion(reduced);
+    this.chain.setReducedMotion(reduced);
   }
 
   /** True while the player's live board can fire its meter. */
@@ -166,6 +197,7 @@ export default class MatchScene extends Phaser.Scene {
       this.rivalText.setText(rivalLabel(this.rival, format, this.lap));
       placeText(this.rivalText, { x: x + width / 2, y: y + height / 2, size });
     }
+    this.inspire?.draw();
     this.pending?.[0].place(match.ladder.pendingPlayer);
     this.pending?.[1].place(match.ladder.pendingRival);
     // The match may be paused, so nothing else would redraw the effects at their new places.
@@ -311,6 +343,10 @@ export default class MatchScene extends Phaser.Scene {
     this.rivalView?.show(this.runner.rival);
     this.fx.reset(this.rival);
     this.portraits.reset(this.rival);
+    this.inspire?.reset(RIVALS[this.rival - 1].paintColor);
+    this.shake.reset();
+    this.cameras.main.setScroll(0, 0);
+    this.popups.reset();
     this.showPending();
     this.showMeters();
   }
@@ -318,12 +354,17 @@ export default class MatchScene extends Phaser.Scene {
   tick(state, events, rivalEvents) {
     this.view.tick(state, events);
     this.chain.tick(events);
+    this.popups.tick(events);
     if (rivalEvents) this.rivalView.tick(this.runner.rival, rivalEvents);
     const sides = rivalEvents ? [events, rivalEvents] : [events];
     this.fx.tick(sides);
     this.portraits.tick(sides);
     this.stats.add(events);
     this.audio.tick(state, events, rivalEvents, this.runner.over ? (this.runner.outcome ?? 'over') : null);
+    this.shake.tick(events, this.reducedMotion);
+    const inspired = this.rivalBot?.inspired ?? false;
+    this.inspire?.tick(inspired);
+    this.audio.rivalMood(inspired);
     if (events.some(({ type }) => type === 'lock')) this.touch.lock();
     // The meter emptied (fired, or the match ended): nothing left to choose.
     if (this.keys.choice.open && !this.meterFull()) this.keys.closeChoice();
@@ -342,6 +383,11 @@ export default class MatchScene extends Phaser.Scene {
     this.rivalView?.draw();
     this.fx.draw();
     this.portraits.draw();
+    this.inspire?.draw();
+    this.popups.draw();
+    const { x, y } = this.shake.offset();
+    this.cameras.main.setScroll(x, y);
+    this.debug?.update();
     this.showPending();
     this.showButtons();
     this.showMeters();
@@ -375,6 +421,8 @@ export default class MatchScene extends Phaser.Scene {
     this.fx.setVisible(visible);
     this.portraits.setVisible(visible);
     this.chain.setVisible(visible);
+    this.inspire?.setVisible(visible);
+    this.popups.setVisible(visible);
     if (visible) this.showMeters();
     else this.choicePanel.setVisible(false);
   }

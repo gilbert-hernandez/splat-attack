@@ -85,7 +85,7 @@ describe('when a Ladder run ends', () => {
     expect(value(model.stats, 'GUNK SENT')).toBe('6');
     expect(value(model.stats, 'TIME')).toBe('2:10');
     expect(value(model.stats, 'RIVALS BEATEN')).toBe('2');
-    expect(value(model.stats, 'REACHED')).toBe('L1 #3');
+    expect(value(model.stats, 'REACHED')).toBe('L1 BO');
     expect(model.best).toEqual({ label: 'BEST', value: '99,999' });
     expect(model.next).toBeNull();
     expect(model.action).toBe('again');
@@ -98,7 +98,7 @@ describe('when a Ladder run ends', () => {
     const model = resultModel(play(run, 'draw'));
     expect(model.heading).toBe('RUN OVER');
     expect(value(model.stats, 'RIVALS BEATEN')).toBe('7');
-    expect(value(model.stats, 'REACHED')).toBe('L2 #3');
+    expect(value(model.stats, 'REACHED')).toBe('L2 BO');
     expectAddsUp(model);
   });
 

@@ -209,7 +209,7 @@ test('a lost Ladder result shows RUN OVER, the run breakdown and the best', asyn
     ['GUNK SENT', '9'],
     ['TIME', '1:23'],
     ['RIVALS BEATEN', '0'],
-    ['REACHED', 'L1 #1'],
+    ['REACHED', 'L1 DOT'],
   ]);
   expect(note).toBe('BEST –');
   expect(again).toBe('PLAY AGAIN');

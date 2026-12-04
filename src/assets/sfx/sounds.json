@@ -5,7 +5,7 @@
     "name": "Splat Attack",
     "slug": "splat-attack"
   },
-  "exportedAt": "2026-12-03T20:50:56.104Z",
+  "exportedAt": "2026-12-04T01:58:10.458Z",
   "sampleRate": 44100,
   "sounds": [
     {
@@ -755,6 +755,40 @@
       ],
       "notes": "the player fires Rinse (rinse event)",
       "duration": 0.65
+    },
+    {
+      "slug": "rival-inspired",
+      "name": "Rival inspired",
+      "file": "rival-inspired.wav",
+      "engine": "zzfx",
+      "params": [
+        0.45,
+        0,
+        220,
+        0.08,
+        0.25,
+        0.25,
+        2,
+        1,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        0,
+        0.06,
+        0.8,
+        0.05,
+        0.25,
+        -2000
+      ],
+      "tags": [
+        "versus"
+      ],
+      "notes": "the rival's bout of inspiration starts (rising, wobbling swell; unlike meter-full and big-chain)",
+      "duration": 0.69
     },
     {
       "slug": "rotate",

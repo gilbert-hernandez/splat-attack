@@ -39,7 +39,9 @@ const modeBests = (page) =>
 
 const lastRun = (page) => page.evaluate(() => /** @type {any} */ (window.__GAME__).lastRun);
 
-test('an earlier best moves into the Arcade key and shows on the mode select', async ({ page }) => {
+test('an earlier best moves into the Arcade key under rulesVersion 1, and rulesVersion 2 starts over', async ({
+  page,
+}) => {
   await page.addInitScript(() => {
     if (!localStorage.getItem('splat-attack:best:ladder:r1')) {
       localStorage.setItem('splat-attack:best:ladder:r1', JSON.stringify({ score: 12340, matches: 3, laps: 1 }));
@@ -49,7 +51,8 @@ test('an earlier best moves into the Arcade key and shows on the mode select', a
   await page.keyboard.press('Enter');
   await waitForScene(page, 'ModeSelect');
   await waitFrames(page);
-  expect(await modeBests(page)).toEqual(['BEST 12,340', 'NO BEST YET']);
+  // The r1 best is kept, but the mode select shows the current rules' bests (SA-15: rulesVersion 2).
+  expect(await modeBests(page)).toEqual(['NO BEST YET', 'NO BEST YET']);
   const stored = await storedScores(page);
   expect(stored.best['ladder-r1']).toMatchObject({ score: 12340, gameVersion: 'pre-0.2.2' });
   expect(stored.pending ?? []).toEqual([]);

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { moodPace } from '../../src/ai/mood.js';
 import { createRival, rivalInput } from '../../src/ai/rival.js';
 import { createSparring, sparringInput } from '../../src/ai/sparring.js';
 import { RIVALS } from '../../src/config/rivals.js';
@@ -40,9 +41,10 @@ describe('CPU rivals', () => {
         lastAction = match.tick;
       }
       if (input & INPUT.SOFT_DROP) {
-        // The persona's patience shifts the profile's drop delay.
+        // The persona's patience shifts the profile's drop delay, and a slump lengthens it.
         expect(bot.waited).toBeGreaterThanOrEqual(bot.dropDelay);
-        expect(Math.abs(bot.dropDelay - pace.dropDelay)).toBeLessThanOrEqual(10);
+        expect(Math.abs(bot.lapDropDelay - pace.dropDelay)).toBeLessThanOrEqual(10);
+        expect(bot.dropDelay).toBe(moodPace(bot.lapDropDelay, bot.profile, bot.inspired));
         drops++;
       }
     });
@@ -134,11 +136,11 @@ describe('Ladder laps', () => {
     const lap1 = createRival(id, 5);
     const lap3 = createRival(id, 5, { lap: 3 });
     const lap99 = createRival(id, 5, { lap: 99 });
-    expect(lap3.actEvery).toBeLessThanOrEqual(lap1.actEvery);
-    expect(lap3.dropDelay).toBeLessThanOrEqual(lap1.dropDelay);
-    expect(lap3.actEvery + lap3.dropDelay).toBeLessThan(lap1.actEvery + lap1.dropDelay);
-    expect(lap99.actEvery).toBe(Math.min(lap1.actEvery, minActEvery));
-    expect(lap99.dropDelay).toBe(Math.min(lap1.dropDelay, minDropDelay));
+    expect(lap3.lapActEvery).toBeLessThanOrEqual(lap1.lapActEvery);
+    expect(lap3.lapDropDelay).toBeLessThanOrEqual(lap1.lapDropDelay);
+    expect(lap3.lapActEvery + lap3.lapDropDelay).toBeLessThan(lap1.lapActEvery + lap1.lapDropDelay);
+    expect(lap99.lapActEvery).toBe(Math.min(lap1.lapActEvery, minActEvery));
+    expect(lap99.lapDropDelay).toBe(Math.min(lap1.lapDropDelay, minDropDelay));
   });
 
   it('keeps its budget and its quicker pace in lap 3', { timeout: 60000 }, () => {

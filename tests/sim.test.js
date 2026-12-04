@@ -15,6 +15,7 @@ import {
 } from '../scripts/simCore.js';
 import { SIM } from '../scripts/simConfig.js';
 import { OPENING, playMatch, playVariety } from '../scripts/simMatch.js';
+import { formatNovice, noviceChecks, noviceJobsFor, summarizeNovice } from '../scripts/simNovice.js';
 
 /** A report with the timings taken out, which differ from run to run. */
 function untimed(records) {
@@ -78,7 +79,9 @@ describe('npm run sim', () => {
       const summary = summarize(one, options);
       const results = checks(summary, options);
       // Only the pairings played are checked.
-      expect(results.map((r) => r.name)).toEqual(['rival1 vs sparring', 'rival2 vs rival1']);
+      // rival1 against the sparring rival is reported, not checked.
+      expect(results.map((r) => r.name)).toEqual(['rival2 vs rival1']);
+      expect(format(summary, results)).toContain('rival1 vs sparring: 4 matches');
       const text = format(summary, results);
       for (const column of ['win%', 'chain max', 'chain avg', 'score avg', 'score sd', 'attacks', 'gunk/atk']) {
         expect(text).toContain(column);
@@ -92,9 +95,9 @@ describe('npm run sim', () => {
 
   it('fails a pairing under the neighbor threshold, naming it', () => {
     const options = parseArgs(['--rivals', '2,3']);
-    const side = /** @type {any} */ ({ wins: 59 });
+    const side = /** @type {any} */ ({ wins: 54 });
     const results = checks(/** @type {any} */ ([{ a: 'rival3', b: 'rival2', sides: { a: side, b: side } }]), options);
-    expect(results).toEqual([{ name: 'rival3 vs rival2', won: 59, rule: 'at least 60%', passed: false }]);
+    expect(results).toEqual([{ name: 'rival3 vs rival2', won: 54, rule: 'at least 55%', passed: false }]);
   });
 });
 
@@ -210,5 +213,76 @@ describe('npm run sim -- --variety', () => {
       'rival5 player-score band',
       'rival5 player-score spread',
     ]);
+  });
+});
+
+describe('npm run sim -- --novice', () => {
+  const row = (rival, noviceWins, medianSeconds = 180) => ({
+    rival,
+    matches: 100,
+    noviceWins,
+    draws: 0,
+    cut: 0,
+    averageSeconds: medianSeconds,
+    medianSeconds,
+    inspiredShare: 20,
+  });
+  const good = [row(1, 70), row(2, 50), row(3, 35), row(4, 25), row(5, 10)];
+  const failing = (summary, quick = false) =>
+    noviceChecks(summary, { quick })
+      .filter((r) => !r.passed)
+      .map((r) => r.name);
+
+  it('reads its options', () => {
+    const options = parseArgs(['--novice']);
+    expect(options.novice).toBe(true);
+    expect(options.matches).toBe(SIM.novice.matches);
+    expect(parseArgs(['--novice', '--quick']).matches).toBe(SIM.novice.quickMatches);
+    expect(() => parseArgs(['--novice', '--farming'])).toThrow(/separate runs/);
+  });
+
+  it('plays each rival on fixed seeds', () => {
+    const jobs = noviceJobsFor({ rivals: [1, 2], matches: 3, seed: 1 });
+    expect(jobs.map((j) => `${j.rival}:${j.seed}`)).toEqual(['1:1', '1:2', '1:3', '2:1', '2:2', '2:3']);
+  });
+
+  it('passes when the order, bands and lengths hold', () => {
+    expect(failing(good)).toEqual([]);
+  });
+
+  it('fails a rival the novice beats too rarely, naming it', () => {
+    const summary = good.map((s) => (s.rival === 1 ? row(1, 40) : s));
+    expect(failing(summary)).toEqual(['novice order rival1 > rival2', 'novice band rival1']);
+  });
+
+  it('fails when a higher rival is inspired less', () => {
+    const summary = good.map((s) => (s.rival === 3 ? { ...row(3, 35), inspiredShare: 10 } : s));
+    expect(failing(summary)).toEqual(['inspired share rival2 <= rival3']);
+  });
+
+  it('fails when the order breaks', () => {
+    const summary = good.map((s) => (s.rival === 4 ? row(4, 36) : s));
+    expect(failing(summary)).toContain('novice order rival3 > rival4');
+  });
+
+  it('fails a median match that is too long or too short', () => {
+    const summary = good.map((s) => (s.rival === 2 ? row(2, 50, 250) : s.rival === 5 ? row(5, 10, 80) : s));
+    expect(failing(summary)).toEqual(['novice length rival2', 'novice length rival5']);
+  });
+
+  it('checks only the order with --quick', () => {
+    const summary = good.map((s) => (s.rival === 1 ? row(1, 99, 999) : s));
+    expect(failing(summary, true)).toEqual([]);
+    expect(noviceChecks(summary, { quick: true }).every((r) => r.name.startsWith('novice order'))).toBe(true);
+  });
+
+  it('reports wins, lengths and inspired share from records', () => {
+    const records = [
+      { rival: 1, seed: 1, winner: 'novice', ticks: 7200, inspiredShare: 10 },
+      { rival: 1, seed: 2, winner: 'rival', ticks: 10800, inspiredShare: 30 },
+    ];
+    const [s] = summarizeNovice(/** @type {any} */ (records), { rivals: [1] });
+    expect(s).toMatchObject({ noviceWins: 50, medianSeconds: 150, inspiredShare: 20 });
+    expect(formatNovice([s], [])).toContain('inspired%');
   });
 });

@@ -1,13 +1,13 @@
 {
   "format": "arcade-sfx-library",
   "version": 1,
-  "exportedAt": "2026-12-03T20:50:56.124Z",
+  "exportedAt": "2026-12-04T01:57:50.514Z",
   "projects": [
     {
       "id": "a1ca598d-eabb-409a-b5f6-970045e94fab",
       "name": "Splat Attack",
       "createdAt": "2026-12-03T20:50:50.684Z",
-      "updatedAt": "2026-12-03T20:50:54.080Z",
+      "updatedAt": "2026-12-04T01:57:50.278Z",
       "presets": [
         {
           "id": "55c88a28-29ee-4d9c-8cca-46dbf5b92e0f",
@@ -953,6 +953,41 @@
           "notes": "the match pauses (Esc, pause button, or losing focus)",
           "createdAt": "2026-12-03T20:50:54.080Z",
           "updatedAt": "2026-12-03T20:50:54.080Z"
+        },
+        {
+          "id": "590b807f-3540-4ef2-ad9b-84457a7d9788",
+          "name": "Rival inspired",
+          "slug": "rival-inspired",
+          "engine": "zzfx",
+          "params": [
+            0.45,
+            0,
+            220,
+            0.08,
+            0.25,
+            0.25,
+            2,
+            1,
+            6,
+            0,
+            0,
+            0,
+            0,
+            0,
+            6,
+            0,
+            0.06,
+            0.8,
+            0.05,
+            0.25,
+            -2000
+          ],
+          "tags": [
+            "versus"
+          ],
+          "notes": "the rival's bout of inspiration starts (rising, wobbling swell; unlike meter-full and big-chain)",
+          "createdAt": "2026-12-04T01:57:50.278Z",
+          "updatedAt": "2026-12-04T01:57:50.278Z"
         }
       ]
     }

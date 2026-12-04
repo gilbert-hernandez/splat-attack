@@ -4,6 +4,28 @@ All notable changes to Splat Attack. The format follows [Keep a Changelog](https
 
 Versioning is [SemVer](https://semver.org/) 0.x. Each Dev ticket bumps the patch, and the last ticket of a milestone bumps the minor (M1 = 0.1.0, M2 = 0.2.0, M3 = 0.3.0). Ticket numbers (SA-n) refer to the Splat Attack project in Vikunja.
 
+## [0.2.4] - 2026-12-03
+
+Rivals a first-time player can beat: each rival plays in a slump most of the match, with announced bouts of inspiration at full strength. Matches also react to big moments.
+
+### Added
+
+- **Rival inspiration** (SA-15): every rival plays most of a match in a _slump_ (slower, settling for weaker or random moves and shorter chains), with seeded bouts of _inspiration_, a few pairs long, at its full strength. Higher rivals and later laps are inspired more often. A bout shows an "INSPIRED!" callout over the rival's board, tints the rival label in its paint color with a pulse, and plays the new `rival-inspired` sound.
+- **Novice checks** (SA-15): `npm run sim -- --novice` plays a novice bot (a stand-in for a first-time player) against each rival. Its win rate must fall from ROOKIE to ACE and lie in each rival's band, and median matches must last 90 s to 4 minutes. CI runs the quick version. The normal sim report gains an inspired-share column.
+- **Screen shake** (SA-15) when gunk lands on the player's board, on their Bomb, on chain steps from 3 up, and on topping out. Counted in ticks; the HUD, touch buttons and rival label stay still.
+- **Score popups** (SA-15): each splat step's points rise from its blobs on the player's board and fade.
+- **Chain callout** (SA-15): the chain readout punches in on each step and grows and warms from white to red as the chain gets longer.
+- **Reduced motion** (SA-15): with the system's reduced-motion setting, nothing shakes, popups don't rise and callouts don't punch.
+- **Colorblind check** (SA-15): `npm run colorblind` saves screenshots of an all-colors board unfiltered and under protanopia, deuteranopia, tritanopia and grayscale, in landscape and portrait, and prints how close the paint colors land in each.
+- **Debug keys** (SA-15): N starts or ends the rival's bout from its next pair, U shows an FPS readout, and B has an all-colors board.
+
+### Changed
+
+- **`rulesVersion` 2** (SA-15), because rivals play differently: bests and Arcade scores start over in the `ladder-r2` and `endless-r2` modes. Earlier bests stay under rulesVersion 1.
+- **Text sizes** (SA-15): every Silkscreen size is a multiple of 8 px, so the pixel font stays crisp (the touch landscape result rows stay at 21 px to fit). The portrait HUD and the touch landscape boards moved a few pixels to make room.
+- **REACHED** (SA-15): the result names the rival reached (`L2 BO`) instead of its number.
+- **Sim checks** (SA-15): the neighbor check is 55%, and ROOKIE against the sparring rival is reported only; the novice band replaces it.
+
 ## [0.2.3] - 2026-12-03
 
 Splat Attack has sound: 27 original sound effects, no music yet.

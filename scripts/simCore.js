@@ -5,6 +5,7 @@ import { RIVALS } from '../src/config/rivals.js';
 import { CLOCK } from '../src/config/input.js';
 import { SIM } from './simConfig.js';
 import { farmingJobsFor } from './simFarming.js';
+import { noviceJobsFor } from './simNovice.js';
 import { scoresJobsFor } from './simScores.js';
 import { BUCKET_MS, OPENING } from './simMatch.js';
 
@@ -17,6 +18,7 @@ import { BUCKET_MS, OPENING } from './simMatch.js';
  * @property {boolean} variety the variety run instead of the neighbor pairings
  * @property {boolean} farming the farming run instead of the neighbor pairings
  * @property {boolean} [scores] the scores run (whole runs for the Arcade limits) instead
+ * @property {boolean} [novice] the novice run (the novice against each rival) instead
  * @property {number} workers
  * @property {number} maxTicks
  * @property {{a: string, b: string}[]} [pairings] instead of the neighbor pairings (tests only)
@@ -44,14 +46,16 @@ export function parseArgs(args) {
     '--variety',
     '--farming',
     '--scores',
+    '--novice',
   ]);
   for (const arg of args) if (arg.startsWith('--') && !known.has(arg)) throw new Error(`Unknown option: ${arg}`);
   const quick = args.includes('--quick');
   const variety = args.includes('--variety');
   const farming = args.includes('--farming');
   const scores = args.includes('--scores');
-  if ([variety, farming, scores].filter(Boolean).length > 1) {
-    throw new Error('--variety, --farming and --scores are separate runs');
+  const novice = args.includes('--novice');
+  if ([variety, farming, scores, novice].filter(Boolean).length > 1) {
+    throw new Error('--variety, --farming, --scores and --novice are separate runs');
   }
   const count = (name, fallback, min = 1) => {
     const raw = value(name);
@@ -67,7 +71,15 @@ export function parseArgs(args) {
   return {
     matches: count(
       '--matches',
-      scores ? (quick ? SIM.scores.quickMatches : SIM.scores.matches) : matchesFor(variety, farming, quick),
+      scores
+        ? quick
+          ? SIM.scores.quickMatches
+          : SIM.scores.matches
+        : novice
+          ? quick
+            ? SIM.novice.quickMatches
+            : SIM.novice.matches
+          : matchesFor(variety, farming, quick),
     ),
     rivals: [...new Set(rivals)].sort((a, b) => a - b),
     seed: count('--seed', SIM.firstSeed, 0),
@@ -75,6 +87,7 @@ export function parseArgs(args) {
     variety,
     farming,
     scores,
+    novice,
     workers: count('--workers', Math.min(SIM.maxWorkers, availableParallelism())),
     maxTicks: SIM.maxTicks,
   };
@@ -127,6 +140,7 @@ export function jobsFor(options) {
   if (options.variety) return varietyJobsFor(options);
   if (options.farming) return farmingJobsFor(options);
   if (options.scores) return scoresJobsFor(options);
+  if (options.novice) return noviceJobsFor(options);
   // Tests may pass their own pairings; the CLI always pairs neighbors.
   return (options.pairings ?? pairingsFor(options.rivals)).flatMap(({ a, b }, pairing) =>
     Array.from({ length: options.matches }, (_, i) => ({ pairing, a, b, seed: options.seed + i, side: i % 2 })),
@@ -159,6 +173,7 @@ export async function runSim(options) {
   if (options.scores)
     return records.sort((x, y) => x.mode.localeCompare(y.mode) || x.bot.localeCompare(y.bot) || x.seed - y.seed);
   if (options.farming) return records.sort((x, y) => x.seed - y.seed || x.role.localeCompare(y.role));
+  if (options.novice) return records.sort((x, y) => x.rival - y.rival || x.seed - y.seed);
   if (options.variety) {
     return records.sort((x, y) => x.rival - y.rival || Number(x.plain) - Number(y.plain) || x.botSeed - y.botSeed);
   }
@@ -195,6 +210,7 @@ function sideSummary(records, key) {
   const attacks = sides.reduce((s, b) => s + b.attacks, 0);
   const splats = sides.reduce((s, b) => s + b.splats, 0);
   const units = sides.map((b) => b.maxUnits).filter((u) => u !== null);
+  const inspired = sides.map((b) => b.inspiredShare).filter((v) => v !== null && v !== undefined);
   return {
     wins: percent(records.filter((r) => r.winner === key).length, records.length),
     longestChain: Math.max(0, ...sides.map((b) => b.longestChain)),
@@ -206,6 +222,7 @@ function sideSummary(records, key) {
     stainsPerSplat: splats === 0 ? 0 : sides.reduce((s, b) => s + b.stainMatches, 0) / splats,
     rinsesPerMatch: average(sides.map((b) => b.rinses)),
     bombsPerMatch: average(sides.map((b) => b.bombs)),
+    inspiredShare: inspired.length === 0 ? null : average(inspired),
     worstUnits: units.length === 0 ? null : Math.max(...units),
     worstMs: Math.max(0, ...sides.map((b) => b.worstMs)),
     p999Ms: quantile(
@@ -243,17 +260,18 @@ export function summarize(records, options) {
  * @param {SimOptions} options
  */
 export function checks(summary, options) {
-  return summary.map(({ a, b, sides }) => {
-    const baseline = b === 'sparring';
-    let need = SIM.neighborPercent;
-    let strict = false;
-    if (options.quick) [need, strict] = [SIM.quickPercent, true];
-    else if (baseline) [need, strict] = [SIM.baselinePercent, true];
-    const won = sides.a.wins;
-    const passed = strict ? won > need : won >= need;
-    const rule = `${strict ? 'more than' : 'at least'} ${need}%`;
-    return { name: `${a} vs ${b}`, won, rule, passed };
-  });
+  // rival1 against the sparring rival is information only (SA-15).
+  return summary
+    .filter(({ b }) => b !== 'sparring')
+    .map(({ a, b, sides }) => {
+      let need = SIM.neighborPercent;
+      let strict = false;
+      if (options.quick) [need, strict] = [SIM.quickPercent, true];
+      const won = sides.a.wins;
+      const passed = strict ? won > need : won >= need;
+      const rule = `${strict ? 'more than' : 'at least'} ${need}%`;
+      return { name: `${a} vs ${b}`, won, rule, passed };
+    });
 }
 
 /**
@@ -275,6 +293,7 @@ export function format(summary, results) {
     'stain/splat',
     'rinses',
     'bombs',
+    'inspired%',
     'units',
     'p99.9 ms',
     'worst ms',
@@ -300,6 +319,7 @@ export function format(summary, results) {
         fixed(s.stainsPerSplat, 2),
         fixed(s.rinsesPerMatch, 2),
         fixed(s.bombsPerMatch, 2),
+        s.inspiredShare === null ? '-' : fixed(s.inspiredShare),
         s.worstUnits === null ? '-' : String(s.worstUnits),
         fixed(s.p999Ms, 2),
         fixed(s.worstMs, 2),

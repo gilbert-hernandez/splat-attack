@@ -1,4 +1,4 @@
-import { FLOW } from '../config/index.js';
+import { FLOW, RIVALS } from '../config/index.js';
 import { runBreakdown, runStats } from '../run/run.js';
 import { nextRivalLabel, rivalLabel } from './ladder.js';
 import { formatScore, formatTime } from './stats.js';
@@ -55,7 +55,9 @@ export function resultModel({ run, entry, saved, stats }, format = 'long') {
   if (ladder) statRows.push(row(words.gunkSent, totals ? totals.gunkSent : stats.gunkSent));
   statRows.push(row(words.time, formatTime(totals ? totals.ticks : stats.ticks)));
   if (ladder && over) {
-    const reached = words.reachedValue.replace('{lap}', String(entry.lap)).replace('{number}', String(entry.rival));
+    const reached = words.reachedValue
+      .replace('{lap}', String(entry.lap))
+      .replace('{name}', RIVALS[entry.rival - 1].name);
     statRows.push(row(words.rivalsBeaten, run.matches.filter((m) => m.outcome === 'win').length));
     statRows.push(row(words.reached, reached));
   }

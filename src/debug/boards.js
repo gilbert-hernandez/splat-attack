@@ -124,4 +124,17 @@ export const BOARDS = [
       ybrgpyg
       pryybgr`,
   },
+  {
+    // Every paint color as a blob and as a stain, beside gunk and cracked gunk: for the colorblind
+    // check's screenshots (SA-15).
+    name: 'colors',
+    pair: [1, 2],
+    text: `
+      rb.....
+      y+.....
+      g#.....
+      pb.....`,
+    stains: `
+      ..rygbp`,
+  },
 ];

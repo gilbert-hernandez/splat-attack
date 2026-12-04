@@ -4,6 +4,16 @@ import { INPUT, SPAWN } from '../core/engine.js';
 import { COLUMNS, EMPTY } from '../core/grid.js';
 import { nextInt, seedRng } from '../core/rng.js';
 import { heightOf, longestChain, onStains, tallest, turnFor } from './evaluate.js';
+import {
+  ANY_RANK,
+  blunderPercent,
+  createMood,
+  flipNext,
+  moodPace,
+  moodProfile,
+  nextPair,
+  validateMood,
+} from './mood.js';
 import { drawPersona, drawPlan, pairProfile } from './persona.js';
 import { pick, startPlan, stepPlan } from './planner.js';
 import { seen } from './view.js';
@@ -17,6 +27,10 @@ import { seen } from './view.js';
 // search is done, its spare units read both boards; the next pair drops a plan that has failed and
 // adapts its weights to that reading. Moves rated within its margin of the best are a free choice. A `plain` rival does none of
 // this and plays exactly as in SA-10; the sim uses it as the variety baseline.
+//
+// Mood (SA-15, ./mood.js): most pairs are played in a slump, with the profile weakened; bouts of
+// inspiration play the full profile. Every rival has moods, a plain one included. A mood takes effect
+// from the next pair: each new pair moves the mood on, then is paced and planned in it.
 
 /** @typedef {(typeof RIVALS)[number]} Profile */
 
@@ -43,9 +57,14 @@ import { seen } from './view.js';
  * @property {import('./persona.js').Reading | null} reading the last complete reading of the boards
  * @property {import('./persona.js').Reading | null} checked the reading the plan was last checked against
  * @property {number} dry pairs in a row with no blob on a matching stain
- * @property {number} actEvery ticks between actions, quickened by the lap
- * @property {number} dropDelay ticks in place before dropping, with the persona's patience, quickened
- *   by the lap
+ * @property {number} lapActEvery ticks between actions in its lap, before the mood
+ * @property {number} lapDropDelay ticks in place before dropping in its lap, with the persona's
+ *   patience, before the mood
+ * @property {number} actEvery this pair's ticks between actions: the lap's, in its mood
+ * @property {number} dropDelay this pair's ticks in place before dropping: the lap's, in its mood
+ * @property {import('./mood.js').Mood} mood
+ * @property {boolean} inspired in a bout of inspiration for the pair being played
+ * @property {number[]} pickWeights this pair's pick weights, in its mood
  * @property {number} tie the draw among near-equal best moves for this pair
  * @property {number} margin this pair's near-tie margin: the profile's while the board is open, else 0
  */
@@ -86,6 +105,7 @@ export function validateRivals(rivals) {
     if (!Number.isInteger(smallPercent) || smallPercent < 0 || smallPercent > 100)
       fail('fire.smallPercent must be 0 to 100');
     validateVariety(rival, fail);
+    validateMood(rival, fail);
   }
 }
 
@@ -131,17 +151,26 @@ function hashId(id) {
  * A rival's own state for one match. Keep one per board, next to the match.
  * @param {string} id e.g. 'rival3'
  * @param {number} seed the bot seed: the match seed in the game
- * @param {{plain?: boolean, lap?: number}} [options] plain: variety off, playing exactly as in SA-10;
- *   lap: the Ladder lap, from 1, which quickens its pace
+ * @param {{plain?: boolean, lap?: number, mood?: 'slump' | 'inspired' | null}} [options] plain:
+ *   variety off, playing exactly as in SA-10; lap: the Ladder lap, from 1, which quickens its pace and
+ *   shortens its slumps; mood: a fixed mood for tests and the sim, never changing (null: scheduled)
  * @returns {Rival}
  */
-export function createRival(id, seed, { plain = false, lap = 1 } = {}) {
+export function createRival(id, seed, { plain = false, lap = 1, mood = null } = {}) {
   if (!Number.isSafeInteger(lap) || lap < 1) throw new Error(`Lap must be a whole number from 1, got ${String(lap)}`);
   const profile = RIVALS.find((rival) => rival.id === id);
   if (!profile) throw new Error(`Unknown rival: ${id}`);
-  let rng = seedRng((seed ^ hashId(id)) >>> 0);
+  const rivalSeed = (seed ^ hashId(id)) >>> 0;
+  let rng = seedRng(rivalSeed);
   let persona = null;
   if (!plain) ({ rng, persona } = drawPersona(profile, rng));
+  const lapActEvery = lapPace(profile.pace.actEvery, lap, RULES.ladder.minActEvery);
+  const lapDropDelay = lapPace(
+    Math.max(0, profile.pace.dropDelay + (persona?.patience ?? 0)),
+    lap,
+    RULES.ladder.minDropDelay,
+  );
+  const moodState = createMood(profile, rivalSeed, { lap, pinned: mood });
   return {
     profile,
     rng,
@@ -155,8 +184,13 @@ export function createRival(id, seed, { plain = false, lap = 1 } = {}) {
     reading: null,
     checked: null,
     dry: 0,
-    actEvery: lapPace(profile.pace.actEvery, lap, RULES.ladder.minActEvery),
-    dropDelay: lapPace(Math.max(0, profile.pace.dropDelay + (persona?.patience ?? 0)), lap, RULES.ladder.minDropDelay),
+    lapActEvery,
+    lapDropDelay,
+    actEvery: moodPace(lapActEvery, profile, moodState.inspired),
+    dropDelay: moodPace(lapDropDelay, profile, moodState.inspired),
+    mood: moodState,
+    inspired: moodState.inspired,
+    pickWeights: moodProfile(profile, moodState.inspired).pickWeights,
     tie: 0,
     margin: 0,
     job: null,
@@ -183,12 +217,25 @@ export function lapPace(ticks, lap, floor) {
   return Math.min(ticks, Math.max(floor, Math.floor((ticks * percent) / 100)));
 }
 
-/** Draws which of the best moves to play, by the profile's pick weights. */
+/**
+ * Draws which of the best moves to play, by this pair's pick weights. In a slump, a share of pairs is
+ * a blunder instead: any move that doesn't top it out, drawn evenly from its own stream.
+ */
 function drawRank(bot) {
+  const blunder = blunderPercent(bot.profile, bot.inspired);
+  if (blunder > 0) {
+    const roll = nextInt(bot.mood.rng, 100);
+    bot.mood.rng = roll.rng;
+    if (roll.value < blunder) {
+      const rank = nextInt(bot.mood.rng, ANY_RANK);
+      bot.mood.rng = rank.rng;
+      return rank.value;
+    }
+  }
   const draw = nextInt(bot.rng, 100);
   bot.rng = draw.rng;
   let left = draw.value;
-  const weights = bot.profile.pickWeights;
+  const weights = bot.pickWeights;
   for (let rank = 0; rank < weights.length; rank++) {
     if (left < weights[rank]) return rank;
     left -= weights[rank];
@@ -221,6 +268,7 @@ export function rivalInput(bot, board, opponent = null) {
   bot.fired = Math.max(bot.fired, board.chain);
   if (board.phase !== 'falling' || !board.pair) return 0;
   if (bot.pairs !== board.pairs) {
+    startMood(bot);
     Object.assign(bot, {
       job: plan(bot, seen(board, opponent)),
       rank: drawRank(bot),
@@ -259,19 +307,41 @@ export function rivalInput(bot, board, opponent = null) {
 }
 
 /**
- * Starts a pair's plan. A plain rival plans with its profile. Otherwise a failed plan is dropped and
+ * Moves the rival's mood on for a new pair and sets the pair's pace and pick weights from it.
+ * @param {Rival} bot
+ */
+function startMood(bot) {
+  nextPair(bot.mood, bot.profile);
+  const { inspired } = bot.mood;
+  bot.inspired = inspired;
+  bot.actEvery = moodPace(bot.lapActEvery, bot.profile, inspired);
+  bot.dropDelay = moodPace(bot.lapDropDelay, bot.profile, inspired);
+  bot.pickWeights = moodProfile(bot.profile, inspired).pickWeights;
+}
+
+/**
+ * Ends the rival's slump or bout from its next pair: the debug key that forces inspiration.
+ * @param {Rival} bot
+ */
+export function flipMood(bot) {
+  flipNext(bot.mood);
+}
+
+/**
+ * Starts a pair's plan, in the rival's mood. A plain rival plans with its profile. Otherwise a failed plan is dropped and
  * the pair is planned with the profile adapted to the last complete reading of the boards; the next
  * reading is taken with the units left once the search is done, so reading never delays a move.
  * @param {Rival} bot
  * @param {import('./view.js').Seen} view
  */
 function plan(bot, view) {
-  if (bot.plain) return startPlan(view, bot.profile);
+  const profile = moodProfile(bot.profile, bot.inspired);
+  if (bot.plain) return startPlan(view, profile);
   if (bot.reading && bot.reading !== bot.checked) {
     checkPlan(bot, view, bot.reading);
     bot.checked = bot.reading;
   }
-  return startPlan(view, pairProfile(bot.profile, bot.persona, bot.plan, bot.reading), (v) => read(bot, v));
+  return startPlan(view, pairProfile(profile, bot.persona, bot.plan, bot.reading), (v) => read(bot, v));
 }
 
 /**

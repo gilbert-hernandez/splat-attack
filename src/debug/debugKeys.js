@@ -1,3 +1,4 @@
+import { flipMood } from '../ai/rival.js';
 import { DEBUG, FLOW, RIVALS, RULES } from '../config/index.js';
 import { spawn } from '../core/engine.js';
 import { forceTopOut } from '../core/versus.js';
@@ -10,10 +11,21 @@ export default class DebugKeys {
   constructor(match) {
     this.match = match;
     this.reset();
-    const style = { fontFamily: FLOW.fontFamily, fontSize: '12px', color: FLOW.mutedColor, align: 'center' };
-    const hint = match.add.text(0, 0, DEBUG.hint, style).setOrigin(0.5);
+    const style = { fontFamily: FLOW.fontFamily, fontSize: '8px', color: FLOW.mutedColor, align: 'center' };
+    const hint = match.add.text(0, 0, DEBUG.hint, style).setOrigin(0.5).setScrollFactor(0);
     // The keys need a keyboard, and in portrait the hint would sit under the touch buttons.
     onLayout(match, (layout) => placeText(hint.setVisible(layout.mode === 'keyboard'), layout.match.debugHint));
+    /** The FPS readout, shown by its key until pressed again. Fixed on screen through a shake. */
+    this.fpsText = match.add
+      .text(DEBUG.fps.x, DEBUG.fps.y, '', { ...style, color: DEBUG.fps.color, align: 'left' })
+      .setDepth(200)
+      .setScrollFactor(0)
+      .setVisible(false);
+  }
+
+  /** Call every frame: keeps the FPS readout current. */
+  update() {
+    if (this.fpsText.visible) this.fpsText.setText(`${Math.round(this.match.game.loop.actualFps)} FPS`);
   }
 
   /** Call when a new match begins. */
@@ -42,6 +54,16 @@ export default class DebugKeys {
     else if (action === 'rival' && runner.match) this.nextRival();
     else if (action === 'win' && runner.match) this.forceEnd(1);
     else if (action === 'end') this.forceEnd(0);
+    else if (action === 'inspire') this.inspire();
+    else if (action === 'fps') this.fpsText.setVisible(!this.fpsText.visible);
+  }
+
+  /** Starts or ends the rival's bout of inspiration from its next pair; the run can't be recorded after this. */
+  inspire() {
+    const { runner, rivalBot } = this.match;
+    if (!rivalBot || runner.over) return;
+    flipMood(rivalBot);
+    runner.dropReplay();
   }
 
   /** Starts a new match, on a new seed, against the next rival in the same lap; the run can't be recorded after this. */

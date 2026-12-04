@@ -15,7 +15,7 @@ export default class ModeSelectScene extends Phaser.Scene {
 
   create() {
     const heading = this.add
-      .text(0, 0, 'CHOOSE A MODE', { fontFamily: FLOW.fontFamily, fontSize: '36px' })
+      .text(0, 0, 'CHOOSE A MODE', { fontFamily: FLOW.fontFamily, fontSize: '40px' })
       .setOrigin(0.5);
     // Each choice starts a new run: Ladder at lap 1 against the first rival, through the ladder screen.
     const pick = (mode) => () => this.leave('ui-click', mode === 'ladder' ? 'Ladder' : 'Match', { mode });

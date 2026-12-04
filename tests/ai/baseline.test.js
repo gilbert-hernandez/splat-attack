@@ -5,23 +5,23 @@ import { rulesHint } from '../../scripts/replayResult.js';
 import { RULES_VERSION } from '../../src/config/rules.js';
 import { createVersus, stepVersus } from '../../src/core/versus.js';
 
-// The SA-10 rivals, pinned: with their variety off (`plain`), each rival must play exactly as it did
-// before SA-11, move for move. The variety checks in `npm run sim -- --variety` compare against this
-// baseline. The hashes were recorded on the SA-10 code, and re-pinned at rulesVersion 1 (SA-12),
-// whose overtime changes the three matches that last past it, and which gave rival1 the sparring
-// pace and an earlier Rinse.
+// The rivals with their variety off (`plain`), pinned move for move: the baseline the variety checks
+// in `npm run sim -- --variety` compare against. The hashes were recorded on the SA-10 code, re-pinned
+// at rulesVersion 1 (SA-12), whose overtime changes the three matches that last past it and which gave
+// rival1 the sparring pace and an earlier Rinse, and re-pinned at rulesVersion 2 (SA-15), whose moods
+// (slumps and bouts of inspiration) apply to plain rivals too.
 
-const PINNED_RULES = 1;
+const PINNED_RULES = 2;
 
 const SEED = 7;
 const MAX_TICKS = 36000;
 
 const PINNED = {
-  rival1: '15456:6c59806c',
-  rival2: '16938:82deebc4',
-  rival3: '13186:57dc0af',
-  rival4: '4990:f8225d0f',
-  rival5: '3011:4ebe003c',
+  rival1: '7199:e8836943',
+  rival2: '7049:b7650a9f',
+  rival3: '10899:4ddf72c8',
+  rival4: '15166:82b415d8',
+  rival5: '5651:8586eebd',
 };
 
 /** A hash of every tick's input for a plain rival's whole match against the sparring rival. */
@@ -38,7 +38,7 @@ function baselineHash(id) {
   return `${match.tick}:${hash.toString(16)}`;
 }
 
-describe('plain rivals play as in SA-10', () => {
+describe('plain rivals play as pinned', () => {
   it.each(Object.keys(PINNED))('%s', { timeout: 120000 }, (id) => {
     const hint = rulesHint(PINNED_RULES, RULES_VERSION).replace('run: npm run replays', 're-pin these hashes');
     expect(baselineHash(id), hint).toBe(PINNED[id]);

@@ -23,7 +23,7 @@ export default class Button extends Phaser.GameObjects.Container {
     this.placeholder = (scene.registry.get('placeholders') ?? []).includes(KEY);
     this.image = scene.add.sprite(0, 0, KEY, FRAMES.normal);
     this.label = scene.add
-      .text(0, 0, label, { fontFamily: FLOW.fontFamily, fontSize: '18px', color: FLOW.textColor, fontStyle: 'bold' })
+      .text(0, 0, label, { fontFamily: FLOW.fontFamily, fontSize: '16px', color: FLOW.textColor, fontStyle: 'bold' })
       .setOrigin(0.5);
     this.add([this.image, this.label]);
     scene.add.existing(this);

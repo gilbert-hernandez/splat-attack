@@ -29,7 +29,7 @@ export default class UIScene extends Phaser.Scene {
     this.mode = match.mode;
     // Read once: a best only changes when a run ends.
     this.best = loadBest(this.mode);
-    const style = { fontFamily: FLOW.fontFamily, fontSize: '18px', color: FLOW.textColor };
+    const style = { fontFamily: FLOW.fontFamily, fontSize: '16px', color: FLOW.textColor };
     const placeholders = this.registry.get('placeholders') ?? [];
     this.panel = addPlate(this, 'ui_score_panel').setOrigin(0);
     if (placeholders.includes('ui_score_panel')) this.panel.setTint(FLOW.panelTint);

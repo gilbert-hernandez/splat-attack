@@ -7,10 +7,10 @@ export const SIM = {
   quickMatches: 20,
   firstSeed: 1,
   // Pass checks, as win percentages of all matches in a pairing (draws and cut-offs count as not won).
-  // Each rival must win at least neighborPercent against the rival below it, and rival1 more than
-  // baselinePercent against the sparring rival. `--quick` checks only more than quickPercent.
-  neighborPercent: 60,
-  baselinePercent: 50,
+  // Each rival must win at least neighborPercent against the rival below it. `--quick` checks only more
+  // than quickPercent. rival1 against the sparring rival is reported but not checked (SA-15): rival1 is
+  // tuned to the novice band instead, and the sparring rival plays better than a first-time player.
+  neighborPercent: 55,
   quickPercent: 50,
   maxWorkers: 4,
   // `--variety`: bot seeds per rival (firstBotSeed, firstBotSeed + 1, ...) on one piece seed, and the
@@ -33,6 +33,26 @@ export const SIM = {
     matches: 40,
     quickMatches: 4,
     player: 'rival3',
+  },
+  // `--novice` (SA-15): the novice bot (src/ai/novice.js), a stand-in for a first-time player, plays
+  // the player's board against each rival in lap 1, variety and moods on. Its pace is slower than the
+  // sparring rival's, and it plays mistakePercent of pairs at random. Checks: its win rate falls from
+  // rival to rival, lies in each rival's band ([min, max] percent, rival1 first), and the median match
+  // lasts minSeconds to maxSeconds of play (90 s: a first-timer loses quickly to the top two rivals). Playtests move the bands; `--quick` checks the order only.
+  novice: {
+    matches: 100,
+    quickMatches: 20,
+    firstBotSeed: 5000,
+    bot: { actEvery: 10, dropDelay: 40, mistakePercent: 25, rinseAt: 7, bombRows: 4 },
+    bands: [
+      [55, 80],
+      [40, 65],
+      [25, 50],
+      [15, 40],
+      [5, 25],
+    ],
+    minSeconds: 90,
+    maxSeconds: 240,
   },
   // `--scores` (SA-32): the player bots (rival profiles, variety off), seeds per mode (default and
   // --quick), and the caps: a match running past maxTicks (20 minutes of play) or a Ladder run past

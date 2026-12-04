@@ -78,7 +78,7 @@ describe('LayoutManager', () => {
     expect(place).toHaveBeenCalledTimes(2);
     expect(place.mock.lastCall).toEqual([manager.layout, false]);
     expect(manager.layout.mode).toBe('touch');
-    expect(manager.layout.match.ladder.player.x).toBe(136);
+    expect(manager.layout.match.ladder.player.x).toBe(120);
     scale.window(375, 667);
     expect(place.mock.lastCall[0]).toMatchObject({ mode: 'touch', screen: { orientation: 'portrait' } });
     expect(scale.setGameSize).toHaveBeenCalledTimes(1);

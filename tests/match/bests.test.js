@@ -191,7 +191,9 @@ describe('migration from the old keys', () => {
     expect(stored(storage)).toEqual({
       best: { 'ladder-r1': { score: 12340, at: '2026-12-03T12:00:00.000Z', gameVersion: 'pre-0.2.2' } },
     });
-    expect(loadBest('ladder', { storage })?.score).toBe(12340);
+    // Old bests are rulesVersion 1's, so they don't count as the current rules' best.
+    expect(stored(storage).best['ladder-r1'].score).toBe(12340);
+    if (RULES_VERSION > 1) expect(loadBest('ladder', { storage })).toBeNull();
     expect(storage.getItem(legacyBestKey('ladder', 1))).not.toBeNull();
   });
 
@@ -200,21 +202,21 @@ describe('migration from the old keys', () => {
     old(storage, 'ladder', 12340);
     old(storage, 'endless', 800);
     migrateBests({ storage, now: NOW });
-    expect(loadBest('endless', { storage })?.score).toBe(800);
+    expect(stored(storage).best['endless-r1'].score).toBe(800);
     expect(storage.writes.filter((k) => k === KEY)).toHaveLength(1);
   });
 
   it('keeps an Arcade best that is already there', () => {
     const storage = memory();
-    save(record('ladder', 20000), storage);
+    save(record('ladder', 20000, { rulesVersion: 1 }), storage);
     old(storage, 'ladder', 12340);
     expect(migrateBests({ storage, now: NOW })).toBe(false);
-    expect(loadBest('ladder', { storage })?.score).toBe(20000);
+    expect(stored(storage).best['ladder-r1'].score).toBe(20000);
   });
 
   it('adds the best and keeps pending entries and other fields', () => {
     const storage = memory();
-    save(record('endless', 50), storage);
+    save(record('endless', 50, { rulesVersion: 1 }), storage);
     const before = stored(storage);
     storage.setItem(KEY, JSON.stringify({ ...before, extra: 1 }));
     old(storage, 'ladder', 12340);
